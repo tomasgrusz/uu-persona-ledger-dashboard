@@ -1,0 +1,4 @@
+/data/personas.parquet
+/data/transactions.parquet
+
+.DS_Store
