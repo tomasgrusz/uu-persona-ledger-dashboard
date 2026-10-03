@@ -1,6 +1,6 @@
 # Persona Ledger Dashboard
 
-TODO
+[Dataset](https://huggingface.co/datasets/capitalone/PersonaLedger) provided by Capital One. The dataset contains a ledger of financial transactions, including information about the transaction amount, date, and category.<small>[BibTex](https://openreview.net/forum?id=YPfSfqVedI)</small>
 
 ## Setup
 
