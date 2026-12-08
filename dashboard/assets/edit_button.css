@@ -1,0 +1,23 @@
+.edit-button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.edit-button:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+.edit-button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}

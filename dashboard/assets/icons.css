@@ -1,0 +1,47 @@
+/*
+ * Icons (the React components inlined these as <svg>).
+ *
+ * Dash's html module has no SVG elements, so each icon's SVG (same paths as
+ * the React source) is used as a CSS mask over a currentColor box. Icons
+ * therefore follow the text color on hover and theme changes.
+ * See src/components/icons.py.
+ */
+
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* EditButton.tsx PencilIcon */
+.icon--pencil {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3Z M13.5 8.5l3 3' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* KpiCard.tsx ArrowIcon (points up; rotated for "down" in kpi_card.css) */
+.icon--arrow {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2 11 9H1Z'/%3E%3C/svg%3E");
+}
+
+/* SalesChart.tsx LineIcon */
+.icon--line-chart {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 12 6 7l3 3 5-6' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* SalesChart.tsx BarIcon */
+.icon--bar-chart {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='8' width='3' height='6' rx='1'/%3E%3Crect x='6.5' y='4' width='3' height='10' rx='1'/%3E%3Crect x='11' y='6' width='3' height='8' rx='1'/%3E%3C/svg%3E");
+}
+
+/* ThemeToggle.tsx: sun in dark mode (offers light), moon in light mode. */
+.icon--theme {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+:root[data-theme='light'] .icon--theme {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z' fill='none' stroke='black' stroke-width='1.75' stroke-linejoin='round'/%3E%3C/svg%3E");
+}

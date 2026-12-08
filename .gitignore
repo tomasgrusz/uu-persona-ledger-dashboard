@@ -2,3 +2,6 @@
 /data/transactions.parquet
 
 .DS_Store
+node_modules
+dist
+__pycache__

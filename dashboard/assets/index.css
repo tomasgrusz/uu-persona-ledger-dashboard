@@ -1,0 +1,104 @@
+/* Global tokens and the dashboard grid (port of dashboard/src/index.css). */
+
+:root {
+  color-scheme: dark;
+  --page-bg: #111110;
+  --surface-1: #1a1a19;
+  --surface-2: #262624;
+  --border: #2e2e2b;
+  --text-primary: #f0efec;
+  --text-secondary: #c3c2b7;
+  --text-muted: #8f8e86;
+  --focus: #3987e5;
+  --status-good: #0ca30c;
+  /* Lifted from status-critical #d03b3b so small delta text clears 4.5:1 on surface-1. */
+  --status-critical-text: #e66767;
+
+  /* Chart palettes for the HTML legends (Plotly gets the same values from
+     src/theme.py, which can't read CSS variables). Keep the two in sync. */
+  --series-0: #3987e5; --series-1: #d95926; --series-2: #199e70; --series-3: #c98500;
+  --series-4: #d55181; --series-5: #008300; --series-6: #9085e9; --series-7: #e66767;
+  --seq-0: #104281; --seq-1: #184f95; --seq-2: #256abf; --seq-3: #3987e5;
+  --seq-4: #6da7ec; --seq-5: #9ec5f4; --seq-6: #cde2fb;
+  --change-0: #e5484d; --change-1: #a83a3c; --change-2: #5e2a2b; --change-3: #383835;
+  --change-4: #24502f; --change-5: #2f8a45; --change-6: #46c25f;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --page-bg: #f3f2ee;
+  --surface-1: #fcfcfb;
+  --surface-2: #f0efec;
+  --border: #e1e0d9;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #6f6e69;
+  --focus: #2a78d6;
+  /* Darker steps so small delta text clears 4.5:1 on the light surface. */
+  --status-good: #006300;
+  --status-critical-text: #b42b2f;
+
+  --series-0: #2a78d6; --series-1: #eb6834; --series-2: #1baf7a; --series-3: #eda100;
+  --series-4: #e87ba4; --series-5: #008300; --series-6: #6250d6; --series-7: #e34948;
+  --seq-0: #cde2fb; --seq-1: #9ec5f4; --seq-2: #6da7ec; --seq-3: #3987e5;
+  --seq-4: #256abf; --seq-5: #184f95; --seq-6: #104281;
+  --change-0: #c62f34; --change-1: #e8797b; --change-2: #f6c3c3; --change-3: #e8e7e2;
+  --change-4: #c3e8c9; --change-5: #5fbf70; --change-6: #1f8a37;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+main {
+  padding: 1.5rem;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(160px, auto);
+  /* dense lets the chart backfill the space beside the column-1 KPI cards */
+  grid-auto-flow: dense;
+  gap: 1rem;
+}
+
+.dashboard-grid > .kpi-card {
+  grid-column: 1;
+}
+
+.dashboard-grid > .sales-chart {
+  grid-column: span 3;
+  grid-row: span 2;
+}
+
+.dashboard-grid > .heatmap,
+.dashboard-grid > .state-map {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+@media (max-width: 1100px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-grid > .sales-chart,
+  .dashboard-grid > .heatmap,
+  .dashboard-grid > .state-map {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 1rem;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}

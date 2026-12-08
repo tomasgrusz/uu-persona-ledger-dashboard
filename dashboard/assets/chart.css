@@ -1,0 +1,27 @@
+/* Shared by chart components: legend swatches and the Plotly graph container. */
+
+.chart-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.chart-swatch--series-0 { background: var(--series-0); }
+.chart-swatch--series-1 { background: var(--series-1); }
+.chart-swatch--series-2 { background: var(--series-2); }
+.chart-swatch--series-3 { background: var(--series-3); }
+.chart-swatch--series-4 { background: var(--series-4); }
+.chart-swatch--series-5 { background: var(--series-5); }
+.chart-swatch--series-6 { background: var(--series-6); }
+.chart-swatch--series-7 { background: var(--series-7); }
+
+/* dcc.Graph fills its (position: relative) plot container. Plotly needs a
+   definite size to lay out, which a flex child with % height doesn't give it. */
+.chart-graph {
+  position: absolute;
+  inset: 0;
+}
+
+/* Tooltips: the React .chart-tooltip styles are now Plotly hoverlabel settings
+   in src/theme.py (base_layout). */

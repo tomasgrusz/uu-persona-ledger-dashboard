@@ -1,0 +1,78 @@
+.state-map {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+  min-height: 336px;
+}
+
+.state-map__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.state-map__title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.state-map__subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Seven swatches with the six bin boundaries labelled between them. */
+.change-legend {
+  --swatch: 28px;
+  --gap: 2px;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.change-legend__swatches {
+  display: flex;
+  gap: var(--gap);
+}
+
+.change-legend__swatches span {
+  width: var(--swatch);
+  height: 10px;
+  border-radius: 2px;
+}
+
+.change-legend__swatches span:nth-child(1) { background: var(--change-0); }
+.change-legend__swatches span:nth-child(2) { background: var(--change-1); }
+.change-legend__swatches span:nth-child(3) { background: var(--change-2); }
+.change-legend__swatches span:nth-child(4) { background: var(--change-3); }
+.change-legend__swatches span:nth-child(5) { background: var(--change-4); }
+.change-legend__swatches span:nth-child(6) { background: var(--change-5); }
+.change-legend__swatches span:nth-child(7) { background: var(--change-6); }
+
+.change-legend__ticks {
+  display: flex;
+  gap: var(--gap);
+  padding-left: calc(var(--swatch) / 2);
+  margin-top: 2px;
+}
+
+.change-legend__ticks span {
+  width: var(--swatch);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Plotly draws the map (Albers USA) and its tooltip. */
+.state-map__plot {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+}

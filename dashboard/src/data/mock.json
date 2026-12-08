@@ -1,0 +1,792 @@
+{
+  "kpiCards": [
+    {
+      "id": "total-spend",
+      "label": "Total spend",
+      "value": 4823910.42,
+      "format": "currency",
+      "dimensions": [
+        {
+          "label": "Merchant type",
+          "value": "All"
+        },
+        {
+          "label": "Income level",
+          "value": "All"
+        }
+      ],
+      "dateRange": {
+        "type": "rolling",
+        "days": 30
+      },
+      "delta": {
+        "value": 6.4,
+        "format": "percent",
+        "comparison": "vs prior 30 days"
+      }
+    },
+    {
+      "id": "restaurant-spend-high-income",
+      "label": "Restaurant spend",
+      "value": 612437.18,
+      "format": "currency",
+      "dimensions": [
+        {
+          "label": "Merchant type",
+          "value": "Restaurant"
+        },
+        {
+          "label": "Income level",
+          "value": "High income"
+        }
+      ],
+      "dateRange": {
+        "type": "exact",
+        "start": "2025-07-01",
+        "end": "2025-09-30"
+      },
+      "delta": {
+        "value": -28140.55,
+        "format": "currency",
+        "comparison": "vs previous quarter"
+      }
+    }
+  ],
+  "salesChart": {
+    "id": "daily-sales-by-sector",
+    "label": "Daily sales by sector",
+    "dimensions": [
+      {
+        "label": "Region",
+        "value": "Midwest"
+      },
+      {
+        "label": "Card present",
+        "value": "Yes"
+      }
+    ],
+    "dateRange": {
+      "type": "exact",
+      "start": "2025-09-01",
+      "end": "2025-09-30"
+    },
+    "sectors": [
+      {
+        "key": "grocery_store",
+        "label": "Grocery"
+      },
+      {
+        "key": "restaurant",
+        "label": "Restaurants"
+      },
+      {
+        "key": "gas_station",
+        "label": "Gas stations"
+      },
+      {
+        "key": "coffee_shop",
+        "label": "Coffee shops"
+      }
+    ],
+    "series": [
+      {
+        "date": "2025-09-01",
+        "grocery_store": 45901.39,
+        "restaurant": 38338.91,
+        "gas_station": 25432.11,
+        "coffee_shop": 8514.21
+      },
+      {
+        "date": "2025-09-02",
+        "grocery_store": 50758.01,
+        "restaurant": 35441.51,
+        "gas_station": 26901.48,
+        "coffee_shop": 9080.77
+      },
+      {
+        "date": "2025-09-03",
+        "grocery_store": 52851.42,
+        "restaurant": 36106.83,
+        "gas_station": 21932.45,
+        "coffee_shop": 9768.59
+      },
+      {
+        "date": "2025-09-04",
+        "grocery_store": 57682.78,
+        "restaurant": 38013.25,
+        "gas_station": 22803.84,
+        "coffee_shop": 8555.85
+      },
+      {
+        "date": "2025-09-05",
+        "grocery_store": 48831.31,
+        "restaurant": 36934.54,
+        "gas_station": 22041.65,
+        "coffee_shop": 9808.89
+      },
+      {
+        "date": "2025-09-06",
+        "grocery_store": 64047.81,
+        "restaurant": 56540.65,
+        "gas_station": 25821.8,
+        "coffee_shop": 6587.84
+      },
+      {
+        "date": "2025-09-07",
+        "grocery_store": 53589.06,
+        "restaurant": 47738.88,
+        "gas_station": 26636,
+        "coffee_shop": 7288.74
+      },
+      {
+        "date": "2025-09-08",
+        "grocery_store": 52889.83,
+        "restaurant": 38445.1,
+        "gas_station": 23003.97,
+        "coffee_shop": 8137.32
+      },
+      {
+        "date": "2025-09-09",
+        "grocery_store": 47290.64,
+        "restaurant": 43648.33,
+        "gas_station": 27105.54,
+        "coffee_shop": 9877.08
+      },
+      {
+        "date": "2025-09-10",
+        "grocery_store": 54470.35,
+        "restaurant": 41669.14,
+        "gas_station": 25453.12,
+        "coffee_shop": 8923.43
+      },
+      {
+        "date": "2025-09-11",
+        "grocery_store": 52112.68,
+        "restaurant": 37059.97,
+        "gas_station": 23909.82,
+        "coffee_shop": 9611.49
+      },
+      {
+        "date": "2025-09-12",
+        "grocery_store": 52110.78,
+        "restaurant": 35142.78,
+        "gas_station": 25035.01,
+        "coffee_shop": 8558.01
+      },
+      {
+        "date": "2025-09-13",
+        "grocery_store": 64115.01,
+        "restaurant": 51116.81,
+        "gas_station": 23097.4,
+        "coffee_shop": 6699.33
+      },
+      {
+        "date": "2025-09-14",
+        "grocery_store": 60510.86,
+        "restaurant": 54045.86,
+        "gas_station": 22541.99,
+        "coffee_shop": 8390.63
+      },
+      {
+        "date": "2025-09-15",
+        "grocery_store": 53475.73,
+        "restaurant": 41630.99,
+        "gas_station": 23194.43,
+        "coffee_shop": 9503.64
+      },
+      {
+        "date": "2025-09-16",
+        "grocery_store": 60975.75,
+        "restaurant": 36860.73,
+        "gas_station": 26264.3,
+        "coffee_shop": 9204.24
+      },
+      {
+        "date": "2025-09-17",
+        "grocery_store": 53851.48,
+        "restaurant": 42305.72,
+        "gas_station": 23275.11,
+        "coffee_shop": 10164.52
+      },
+      {
+        "date": "2025-09-18",
+        "grocery_store": 58834.4,
+        "restaurant": 36182.6,
+        "gas_station": 22440.78,
+        "coffee_shop": 8652.68
+      },
+      {
+        "date": "2025-09-19",
+        "grocery_store": 56776.96,
+        "restaurant": 39012.43,
+        "gas_station": 23842.21,
+        "coffee_shop": 9528.35
+      },
+      {
+        "date": "2025-09-20",
+        "grocery_store": 66479.87,
+        "restaurant": 49203.75,
+        "gas_station": 28392.66,
+        "coffee_shop": 7354.67
+      },
+      {
+        "date": "2025-09-21",
+        "grocery_store": 58835.69,
+        "restaurant": 51460.83,
+        "gas_station": 26531.11,
+        "coffee_shop": 8416.12
+      },
+      {
+        "date": "2025-09-22",
+        "grocery_store": 54984.72,
+        "restaurant": 39932.69,
+        "gas_station": 28171.65,
+        "coffee_shop": 9518.72
+      },
+      {
+        "date": "2025-09-23",
+        "grocery_store": 61954.79,
+        "restaurant": 38867.45,
+        "gas_station": 27467.43,
+        "coffee_shop": 10464.99
+      },
+      {
+        "date": "2025-09-24",
+        "grocery_store": 58990.18,
+        "restaurant": 41298.11,
+        "gas_station": 27745.72,
+        "coffee_shop": 9720.3
+      },
+      {
+        "date": "2025-09-25",
+        "grocery_store": 53315.98,
+        "restaurant": 39315.15,
+        "gas_station": 24631.73,
+        "coffee_shop": 9550.94
+      },
+      {
+        "date": "2025-09-26",
+        "grocery_store": 56954.25,
+        "restaurant": 42463.57,
+        "gas_station": 23158.05,
+        "coffee_shop": 9678.16
+      },
+      {
+        "date": "2025-09-27",
+        "grocery_store": 66745.95,
+        "restaurant": 48927.13,
+        "gas_station": 27195.79,
+        "coffee_shop": 7574.47
+      },
+      {
+        "date": "2025-09-28",
+        "grocery_store": 55649.56,
+        "restaurant": 61430.35,
+        "gas_station": 23675.51,
+        "coffee_shop": 7670.48
+      },
+      {
+        "date": "2025-09-29",
+        "grocery_store": 53709.4,
+        "restaurant": 40423.45,
+        "gas_station": 24483.09,
+        "coffee_shop": 9467.59
+      },
+      {
+        "date": "2025-09-30",
+        "grocery_store": 59539.88,
+        "restaurant": 45749.85,
+        "gas_station": 23132.67,
+        "coffee_shop": 9758.07
+      }
+    ]
+  },
+  "activityHeatmap": {
+    "id": "transactions-by-hour",
+    "label": "Transactions by day and hour",
+    "metric": "Transactions",
+    "dimensions": [
+      {
+        "label": "Region",
+        "value": "Midwest"
+      },
+      {
+        "label": "Merchant type",
+        "value": "All"
+      }
+    ],
+    "dateRange": {
+      "type": "rolling",
+      "days": 90
+    },
+    "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "values": [
+      [
+        248,
+        288,
+        261,
+        258,
+        285,
+        326,
+        2251,
+        4764,
+        6297,
+        4827,
+        3695,
+        5580,
+        9067,
+        8314,
+        5525,
+        4036,
+        5588,
+        7896,
+        10378,
+        8440,
+        5552,
+        2761,
+        1386,
+        1151
+      ],
+      [
+        288,
+        278,
+        276,
+        274,
+        293,
+        346,
+        2267,
+        4458,
+        6377,
+        4665,
+        3390,
+        5284,
+        8531,
+        8387,
+        6033,
+        3942,
+        5615,
+        9018,
+        9369,
+        8176,
+        5251,
+        2636,
+        1457,
+        1092
+      ],
+      [
+        288,
+        251,
+        264,
+        263,
+        282,
+        346,
+        2320,
+        4334,
+        5959,
+        4628,
+        3511,
+        5394,
+        8398,
+        8715,
+        5741,
+        3740,
+        5769,
+        8446,
+        10667,
+        8667,
+        5312,
+        2639,
+        1477,
+        1183
+      ],
+      [
+        289,
+        266,
+        279,
+        259,
+        279,
+        317,
+        2252,
+        4499,
+        6336,
+        5084,
+        3366,
+        5740,
+        8047,
+        8542,
+        5326,
+        3643,
+        5847,
+        8123,
+        10295,
+        8000,
+        5165,
+        2671,
+        1390,
+        1226
+      ],
+      [
+        287,
+        287,
+        287,
+        288,
+        286,
+        313,
+        2133,
+        4395,
+        5640,
+        4412,
+        3656,
+        5226,
+        8963,
+        8657,
+        5807,
+        3743,
+        5748,
+        8143,
+        12347,
+        11273,
+        6104,
+        3284,
+        1698,
+        1530
+      ],
+      [
+        345,
+        360,
+        312,
+        362,
+        333,
+        419,
+        2029,
+        3141,
+        4790,
+        7400,
+        10281,
+        13318,
+        13229,
+        14523,
+        13080,
+        11552,
+        10001,
+        8732,
+        8636,
+        9279,
+        7022,
+        5840,
+        4126,
+        2378
+      ],
+      [
+        358,
+        357,
+        365,
+        365,
+        366,
+        385,
+        1927,
+        3164,
+        5280,
+        7618,
+        10326,
+        12982,
+        15132,
+        14054,
+        12372,
+        11387,
+        10379,
+        9189,
+        9542,
+        8589,
+        7103,
+        5499,
+        4184,
+        2771
+      ]
+    ]
+  },
+  "stateSalesMap": {
+    "id": "state-sales-yoy",
+    "label": "Sales change by state",
+    "metric": "Sales",
+    "dimensions": [
+      {
+        "label": "Merchant type",
+        "value": "All"
+      },
+      {
+        "label": "Comparison",
+        "value": "Year over year"
+      }
+    ],
+    "dateRange": {
+      "type": "rolling",
+      "days": 90
+    },
+    "states": [
+      {
+        "state": "Alabama",
+        "sales": 593766,
+        "change": -7.5
+      },
+      {
+        "state": "Alaska",
+        "sales": 1258067,
+        "change": -9.2
+      },
+      {
+        "state": "Arizona",
+        "sales": 990201,
+        "change": 8.1
+      },
+      {
+        "state": "Arkansas",
+        "sales": 1877594,
+        "change": 2.7
+      },
+      {
+        "state": "California",
+        "sales": 9166222,
+        "change": -1.7
+      },
+      {
+        "state": "Colorado",
+        "sales": 1157263,
+        "change": 1.7
+      },
+      {
+        "state": "Connecticut",
+        "sales": 1571570,
+        "change": -6.1
+      },
+      {
+        "state": "Delaware",
+        "sales": 771739,
+        "change": 10.9
+      },
+      {
+        "state": "District of Columbia",
+        "sales": 657355,
+        "change": -7.1
+      },
+      {
+        "state": "Florida",
+        "sales": 5600045,
+        "change": 2.1
+      },
+      {
+        "state": "Georgia",
+        "sales": 3299886,
+        "change": 5.8
+      },
+      {
+        "state": "Hawaii",
+        "sales": 1433946,
+        "change": -2.4
+      },
+      {
+        "state": "Idaho",
+        "sales": 1799391,
+        "change": 5
+      },
+      {
+        "state": "Illinois",
+        "sales": 3625448,
+        "change": -12.1
+      },
+      {
+        "state": "Indiana",
+        "sales": 2291750,
+        "change": 8.5
+      },
+      {
+        "state": "Iowa",
+        "sales": 874017,
+        "change": -8.4
+      },
+      {
+        "state": "Kansas",
+        "sales": 1173074,
+        "change": 10.8
+      },
+      {
+        "state": "Kentucky",
+        "sales": 1127903,
+        "change": -2.6
+      },
+      {
+        "state": "Louisiana",
+        "sales": 830205,
+        "change": 8.3
+      },
+      {
+        "state": "Maine",
+        "sales": 1277313,
+        "change": 1.5
+      },
+      {
+        "state": "Maryland",
+        "sales": 1381913,
+        "change": 13
+      },
+      {
+        "state": "Massachusetts",
+        "sales": 778431,
+        "change": 7.5
+      },
+      {
+        "state": "Michigan",
+        "sales": 2982819,
+        "change": 2.4
+      },
+      {
+        "state": "Minnesota",
+        "sales": 1338319,
+        "change": 15.9
+      },
+      {
+        "state": "Mississippi",
+        "sales": 1072410,
+        "change": 18.2
+      },
+      {
+        "state": "Missouri",
+        "sales": 543749,
+        "change": -3
+      },
+      {
+        "state": "Montana",
+        "sales": 1823498,
+        "change": -3.8
+      },
+      {
+        "state": "Nebraska",
+        "sales": 1692466,
+        "change": 17.9
+      },
+      {
+        "state": "Nevada",
+        "sales": 1023383,
+        "change": 7.3
+      },
+      {
+        "state": "New Hampshire",
+        "sales": 1388544,
+        "change": -3.3
+      },
+      {
+        "state": "New Jersey",
+        "sales": 1411030,
+        "change": 12.5
+      },
+      {
+        "state": "New Mexico",
+        "sales": 777988,
+        "change": 6.6
+      },
+      {
+        "state": "New York",
+        "sales": 5964157,
+        "change": 8.4
+      },
+      {
+        "state": "North Carolina",
+        "sales": 3200282,
+        "change": 20.6
+      },
+      {
+        "state": "North Dakota",
+        "sales": 940488,
+        "change": 7.5
+      },
+      {
+        "state": "Ohio",
+        "sales": 2953413,
+        "change": -2.1
+      },
+      {
+        "state": "Oklahoma",
+        "sales": 657623,
+        "change": -14.1
+      },
+      {
+        "state": "Oregon",
+        "sales": 1409530,
+        "change": 1.8
+      },
+      {
+        "state": "Pennsylvania",
+        "sales": 3778873,
+        "change": 1.1
+      },
+      {
+        "state": "Rhode Island",
+        "sales": 1496402,
+        "change": 0.1
+      },
+      {
+        "state": "South Carolina",
+        "sales": 1536223,
+        "change": -6.8
+      },
+      {
+        "state": "South Dakota",
+        "sales": 1467755,
+        "change": -1.8
+      },
+      {
+        "state": "Tennessee",
+        "sales": 1884981,
+        "change": 12
+      },
+      {
+        "state": "Texas",
+        "sales": 7576356,
+        "change": 4.5
+      },
+      {
+        "state": "Utah",
+        "sales": 1182930,
+        "change": 17.6
+      },
+      {
+        "state": "Vermont",
+        "sales": 2118185,
+        "change": 1.8
+      },
+      {
+        "state": "Virginia",
+        "sales": 1892776,
+        "change": 12.6
+      },
+      {
+        "state": "Washington",
+        "sales": 1167904,
+        "change": -0.6
+      },
+      {
+        "state": "West Virginia",
+        "sales": 1523087,
+        "change": -1
+      },
+      {
+        "state": "Wisconsin",
+        "sales": 1960791,
+        "change": 13.1
+      },
+      {
+        "state": "Wyoming",
+        "sales": 1830021,
+        "change": 4.1
+      }
+    ]
+  }
+}
