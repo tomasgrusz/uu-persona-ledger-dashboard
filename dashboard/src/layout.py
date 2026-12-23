@@ -6,22 +6,13 @@ the 2x2 heatmap and 2x2 state map share rows 3-4 (see assets/index.css).
 
 from dash import dcc, html
 
-from .components.activity_heatmap import activity_heatmap
-from .components.kpi_card import kpi_card
-from .components.sales_chart import sales_chart
-from .components.state_sales_map import state_sales_map
+from .components.card_editor import card_slot
 from .components.theme_toggle import theme_toggle
-from .data.dashboard import load_dashboard
+from .data.dashboard import card_ids
 from .theme import DEFAULT_THEME, THEME_STORE_ID
-from .types import ActivityHeatmapData, KpiCardData, SalesChartData, StateSalesMapData
 
 
 def create_layout() -> html.Div:
-    data = load_dashboard()
-    kpi_cards: list[KpiCardData] = data["kpiCards"]
-    sales: SalesChartData = data["salesChart"]
-    heatmap: ActivityHeatmapData = data["activityHeatmap"]
-    state_map: StateSalesMapData = data["stateSalesMap"]
 
     return html.Div(
         [
@@ -30,8 +21,8 @@ def create_layout() -> html.Div:
             dcc.Store(id=THEME_STORE_ID, storage_type="local", data=DEFAULT_THEME),
             html.Main(
                 html.Div(
-                    [kpi_card(card) for card in kpi_cards]
-                    + [sales_chart(sales), activity_heatmap(heatmap), state_sales_map(state_map)],
+                    # One slot per card: the card, its editable config and its editor.
+                    [card_slot(card_id) for card_id in card_ids()],
                     className="dashboard-grid",
                 )
             ),

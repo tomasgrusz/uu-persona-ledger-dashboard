@@ -38,8 +38,18 @@ The first start parses the ~30M transactions and caches the result in `data/cach
 Environment variables:
 
 - `PORT` (default `8050`) and `DASH_DEBUG` (`1` by default; set `0` to turn off the dev tools and hot reload).
-- `LEDGER_AS_OF` (default `2025-12-31`): the date every card's period ends on.
+- `LEDGER_AS_OF` (default `2025-12-31`): the date the default card periods end on.
 - `LEDGER_DATA_DIR` (default `data/`): where to read the parquet files from.
+
+### Editing cards
+
+Each card's pencil button opens an editor where you can change:
+
+- **Title**, and what the card shows: the metric (spend, transactions, average transaction), the comparison (previous period, same period last year), whether change is a percent or an absolute amount, and the sales chart's interval (daily, weekly, monthly). Which options appear depends on the card.
+- **Filters:** merchant types, income levels, regions and card present.
+- **Period:** a rolling window (7/30/90/365 days), the last full month, quarter or year, or a custom date range, plus the date it ends on.
+
+Edits are saved in the browser's localStorage, so they survive a reload. **Reset to defaults** in the editor restores a card's original settings. Each card's default settings are in `dashboard/src/data/config.py`.
 
 ### How the data is derived
 
@@ -66,8 +76,10 @@ dashboard/
     │   ├── sources.py      # load + cache the parquet files
     │   ├── sectors.py      # merchant_type -> sector rules
     │   ├── locations.py    # persona text -> state
-    │   └── dashboard.py    # every card's numbers
+    │   ├── config.py       # card settings: defaults, options, periods
+    │   └── dashboard.py    # a card's numbers for its settings
     └── components/         # one module per dashboard component
+        ├── card_editor.py  # card slots, edit dialog, re-rendering
         ├── kpi_card.py
         ├── sales_chart.py
         ├── activity_heatmap.py

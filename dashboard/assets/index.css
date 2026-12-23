@@ -6,6 +6,7 @@
   --surface-1: #1a1a19;
   --surface-2: #262624;
   --border: #2e2e2b;
+  --border-strong: #4a4a46;
   --text-primary: #f0efec;
   --text-secondary: #c3c2b7;
   --text-muted: #8f8e86;
@@ -30,6 +31,7 @@
   --surface-1: #fcfcfb;
   --surface-2: #f0efec;
   --border: #e1e0d9;
+  --border-strong: #b9b8b0;
   --text-primary: #0b0b0b;
   --text-secondary: #52514e;
   --text-muted: #6f6e69;
@@ -66,17 +68,18 @@ main {
   gap: 1rem;
 }
 
-.dashboard-grid > .kpi-card {
+/* Grid items are the card slots (components/card_editor.py); the card fills its slot. */
+.dashboard-grid > .card-slot--kpi {
   grid-column: 1;
 }
 
-.dashboard-grid > .sales-chart {
+.dashboard-grid > .card-slot--sales {
   grid-column: span 3;
   grid-row: span 2;
 }
 
-.dashboard-grid > .heatmap,
-.dashboard-grid > .state-map {
+.dashboard-grid > .card-slot--heatmap,
+.dashboard-grid > .card-slot--map {
   grid-column: span 2;
   grid-row: span 2;
 }
@@ -86,9 +89,9 @@ main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .dashboard-grid > .sales-chart,
-  .dashboard-grid > .heatmap,
-  .dashboard-grid > .state-map {
+  .dashboard-grid > .card-slot--sales,
+  .dashboard-grid > .card-slot--heatmap,
+  .dashboard-grid > .card-slot--map {
     grid-column: 1 / -1;
   }
 }

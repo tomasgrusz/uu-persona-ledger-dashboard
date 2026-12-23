@@ -1,4 +1,4 @@
-"""Daily sales per sector, as lines or stacked bars (port of SalesChart.tsx).
+"""Sales per sector by day, week or month, as lines or stacked bars (port of SalesChart.tsx).
 
 Structure:
 - ``build_sales_figure`` is a pure function (data + theme + mode -> Plotly figure),
@@ -21,12 +21,20 @@ from .edit_button import edit_button
 from .icons import icon
 
 LINE, BAR = "line", "bar"
+
+_INTERVAL_NAMES = {"day": "daily", "week": "weekly", "month": "monthly"}
+# Axis tick and hover date formats per bucket size.
+_DATE_FORMATS = {
+    "day": ("%b %-d", "%a, %b %-d, %Y"),
+    "week": ("%b %-d", "Week of %b %-d, %Y"),
+    "month": ("%b %Y", "%B %Y"),
+}
 _MODES = [(LINE, "Line chart", "line-chart"), (BAR, "Stacked bar chart", "bar-chart")]
 
 # Pattern-matching ID types; "index" is the chart's id from the data.
 _GRAPH = "sales-chart-graph"
 _DATA = "sales-chart-data"
-_MODE = "sales-chart-mode"
+_MODE = SALES_MODE_STORE = "sales-chart-mode"
 _MODE_BUTTON = "sales-chart-mode-button"
 
 
@@ -53,6 +61,7 @@ def build_sales_figure(chart: SalesChartData, theme: ChartTheme, mode: str) -> g
     sectors, series = chart["sectors"], chart["series"]
     dates = [row["date"] for row in series]
     totals = [_day_total(row, sectors) for row in series]
+    tick_format, hover_format = _DATE_FORMATS[chart.get("interval", "day")]
     fig = go.Figure()
 
     for i, sector in enumerate(sectors):
@@ -120,8 +129,8 @@ def build_sales_figure(chart: SalesChartData, theme: ChartTheme, mode: str) -> g
         margin=dict(l=0, r=96 if mode == LINE else 8, t=8, b=0),
         xaxis=dict(
             type="date",
-            tickformat="%b %-d",
-            hoverformat="%a, %b %-d, %Y",
+            tickformat=tick_format,
+            hoverformat=hover_format,
             showgrid=False,
             showline=True,
             linecolor=theme.grid,
@@ -175,7 +184,8 @@ def sales_chart(chart: SalesChartData, initial_mode: str = LINE) -> html.Article
                         [
                             html.H2(chart["label"], className="sales-chart__title"),
                             html.P(
-                                f"{format_value(period_total, 'currency')} total · daily",
+                                f"{format_value(period_total, 'currency')} total · "
+                                f"{_INTERVAL_NAMES.get(chart.get('interval', 'day'), 'daily')}",
                                 className="sales-chart__subtitle",
                             ),
                         ]
@@ -191,7 +201,7 @@ def sales_chart(chart: SalesChartData, initial_mode: str = LINE) -> html.Article
                                 role="group",
                                 **{"aria-label": "Chart type"},
                             ),
-                            edit_button(chart["label"]),
+                            edit_button(chart["label"], chart_id, "sales"),
                         ],
                         className="sales-chart__actions",
                     ),

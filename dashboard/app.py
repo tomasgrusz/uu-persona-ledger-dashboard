@@ -37,8 +37,9 @@ app.index_string = """<!DOCTYPE html>
   </body>
 </html>"""
 
-# A function (not a prebuilt tree), evaluated per page load. The card data it
-# reads is computed from the parquet files once per process (src/data/dashboard.py).
+# A function (not a prebuilt tree), evaluated per page load. Cards render from
+# their default settings; settings a user saved in the editor replace them once
+# the page loads (src/components/card_editor.py).
 app.layout = create_layout
 
 # Exposed for production WSGI servers, e.g. `gunicorn app:server`.

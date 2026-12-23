@@ -35,7 +35,7 @@ def kpi_card(card: KpiCardData) -> html.Article:
     return html.Article(
         [
             html.Header(
-                [html.H2(card["label"], className="kpi-card__label"), edit_button(card["label"])],
+                [html.H2(card["label"], className="kpi-card__label"), edit_button(card["label"], card["id"], "kpi")],
                 className="kpi-card__header",
             ),
             html.P(format_value(card["value"], card["format"]), className="kpi-card__value"),

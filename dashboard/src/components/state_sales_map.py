@@ -1,4 +1,4 @@
-"""US choropleth of year-over-year sales change (port of StateSalesMap.tsx).
+"""US choropleth of sales change, year over year or vs the previous period (port of StateSalesMap.tsx).
 
 React projected the ``us-atlas`` TopoJSON (Albers USA) with d3-geo. Plotly ships
 US state outlines and the Albers USA projection itself (``locationmode="USA-states"``,
@@ -30,6 +30,17 @@ _DATA = "state-sales-map-data"
 
 
 
+def _change_label(map_data: StateSalesMapData) -> str:
+    """Hover label: "YoY change" or "Change vs previous period"."""
+    comparison = map_data.get("comparison", "Year over year")
+    return "YoY change" if comparison == "Year over year" else f"Change vs {comparison.lower()}"
+
+
+def _short_change_label(map_data: StateSalesMapData) -> str:
+    comparison = map_data.get("comparison", "Year over year")
+    return "YoY" if comparison == "Year over year" else "vs prior"
+
+
 def build_map_figure(map_data: StateSalesMapData, theme: ChartTheme) -> go.Figure:
     states = [s for s in map_data["states"] if s["state"] in STATE_CODES]
     bins = theme.change_bins
@@ -53,7 +64,7 @@ def build_map_figure(map_data: StateSalesMapData, theme: ChartTheme) -> go.Figur
             hovertemplate=(
                 "<b>%{customdata[0]}</b><br>"
                 f"{map_data['metric']}: %{{customdata[1]}}<br>"
-                "YoY change: %{customdata[2]}<extra></extra>"
+                f"{_change_label(map_data)}: %{{customdata[2]}}<extra></extra>"
             ),
         )
     )
@@ -85,7 +96,7 @@ def _subtitle(map_data: StateSalesMapData) -> str:
     up = sum(1 for s in states if s["change"] > 0)
     down = sum(1 for s in states if s["change"] < 0)
     return (
-        f"US {format_value(total, 'currency')} · {format_change(total_change)} YoY · "
+        f"US {format_value(total, 'currency')} · {format_change(total_change)} {_short_change_label(map_data)} · "
         f"{up} states up, {down} down"
     )
 
@@ -109,7 +120,7 @@ def state_sales_map(map_data: StateSalesMapData) -> html.Article:
                             html.P(_subtitle(map_data), className="state-map__subtitle"),
                         ]
                     ),
-                    edit_button(map_data["label"]),
+                    edit_button(map_data["label"], map_data["id"], "map"),
                 ],
                 className="state-map__header",
             ),
@@ -126,7 +137,7 @@ def state_sales_map(map_data: StateSalesMapData) -> html.Article:
                     ),
                 ],
                 className="change-legend",
-                **{"aria-label": "Color scale for year-over-year change"},
+                **{"aria-label": "Color scale for percent change"},
             ),
             html.Div(
                 dcc.Graph(

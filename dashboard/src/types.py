@@ -55,7 +55,8 @@ class Sector(TypedDict):
     label: str
 
 
-# One day of sales: {"date": "2025-09-01", "<sectorKey>": amount, ...}.
+# One bucket of sales: {"date": "2025-09-01", "<sectorKey>": amount, ...};
+# "date" is the first day of the day/week/month.
 # Sector keys are dynamic, so this cannot be expressed as a TypedDict.
 DailySales = dict[str, Union[float, str]]
 
@@ -67,6 +68,8 @@ SalesChartData = TypedDict(
         "dimensions": list[Dimension],
         "dateRange": DateRange,
         "sectors": list[Sector],
+        # Bucket size of each series row: "day", "week" or "month".
+        "interval": str,
         "series": list[DailySales],
     },
 )
@@ -77,6 +80,8 @@ ActivityHeatmapData = TypedDict(
         "id": str,
         "label": str,
         "metric": str,
+        # How cell values are formatted (counts vs amounts).
+        "format": ValueFormat,
         "dimensions": list[Dimension],
         "dateRange": DateRange,
         "days": list[str],
@@ -100,8 +105,50 @@ StateSalesMapData = TypedDict(
         "id": str,
         "label": str,
         "metric": str,
+        # What "change" is measured against, e.g. "Year over year".
+        "comparison": NotRequired[str],
         "dimensions": list[Dimension],
         "dateRange": DateRange,
         "states": list[StateSales],
     },
 )
+
+
+# --- editable card settings ------------------------------------------------
+
+CardKind = Literal["kpi", "sales", "heatmap", "map"]
+Metric = Literal["spend", "transactions", "avg_ticket"]
+PeriodPreset = Literal[
+    "last_7_days", "last_30_days", "last_90_days", "last_365_days",
+    "month", "quarter", "year", "custom",
+]  # fmt: skip
+Comparison = Literal["previous_period", "previous_year", "none"]
+
+
+class Period(TypedDict):
+    preset: PeriodPreset
+    # ISO date the period ends on (custom ranges use start too).
+    end: str
+    start: NotRequired[str]
+
+
+class CardConfig(TypedDict):
+    """What a card shows; edited in the card's editor (see components/card_editor.py).
+
+    Empty filter lists mean "all". Keys a card kind doesn't use are ignored.
+    """
+
+    version: int
+    label: str
+    metric: Metric
+    sectors: list[str]
+    income_levels: list[str]
+    regions: list[str]
+    # "any", "yes" or "no"
+    card_present: str
+    period: Period
+    comparison: Comparison
+    # KPI delta: "percent" or "absolute"
+    delta_format: str
+    # Sales chart bucket: "day", "week" or "month"
+    interval: str

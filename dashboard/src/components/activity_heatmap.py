@@ -1,4 +1,4 @@
-"""Transactions by weekday x hour (port of ActivityHeatmap.tsx).
+"""Transactions (or spend) by weekday x hour (port of ActivityHeatmap.tsx).
 
 React drew this as a CSS grid of <span>s. Here it is a Plotly ``Heatmap`` with
 2px cell gaps and a stepped colorscale, so cells fall into the same 7 equal-width
@@ -34,6 +34,13 @@ def _extent(values: list[list[float]]) -> tuple[float, float]:
     return min(flat), max(flat)
 
 
+def _cell_text(value: float, heatmap: ActivityHeatmapData) -> str:
+    """Hover value: full count ("10,378") or compact amount ("$12.3K")."""
+    if heatmap.get("format", "number") == "number":
+        return format_number(value)
+    return format_value(value, heatmap["format"])
+
+
 def build_heatmap_figure(heatmap: ActivityHeatmapData, theme: ChartTheme) -> go.Figure:
     days, values = heatmap["days"], heatmap["values"]
     low, high = _extent(values)
@@ -41,7 +48,7 @@ def build_heatmap_figure(heatmap: ActivityHeatmapData, theme: ChartTheme) -> go.
     # Hover text per cell: ("Mon · 6 PM–7 PM", "10,378").
     customdata = [
         [
-            [f"{day} · {format_hour(h)}–{format_hour((h + 1) % 24)}", format_number(values[d][h])]
+            [f"{day} · {format_hour(h)}–{format_hour((h + 1) % 24)}", _cell_text(values[d][h], heatmap)]
             for h in HOURS
         ]
         for d, day in enumerate(days)
@@ -90,6 +97,7 @@ def activity_heatmap(heatmap: ActivityHeatmapData) -> html.Article:
     peak_index = [v for row in values for v in row].index(high)
     peak_day, peak_hour = days[peak_index // 24], peak_index % 24
     n_bins = len(chart_theme(DEFAULT_THEME).sequential)
+    fmt = heatmap.get("format", "number")
 
     return html.Article(
         [
@@ -101,24 +109,24 @@ def activity_heatmap(heatmap: ActivityHeatmapData) -> html.Article:
                             html.H2(heatmap["label"], className="heatmap__title"),
                             html.P(
                                 f"Peak {peak_day} {format_hour(peak_hour)} · "
-                                f"{format_value(high, 'number')} {heatmap['metric'].lower()}",
+                                f"{format_value(high, fmt)} {heatmap['metric'].lower()}",
                                 className="heatmap__subtitle",
                             ),
                         ]
                     ),
-                    edit_button(heatmap["label"]),
+                    edit_button(heatmap["label"], heatmap["id"], "heatmap"),
                 ],
                 className="heatmap__header",
             ),
             html.Div(
                 [
-                    html.Span(format_value(low, "number")),
+                    html.Span(format_value(low, fmt)),
                     # Ramp colors come from CSS variables (nth-child), so they follow the theme.
                     html.Span(
                         [html.Span() for _ in range(n_bins)],
                         className="heatmap-legend__ramp",
                     ),
-                    html.Span(format_value(high, "number")),
+                    html.Span(format_value(high, fmt)),
                 ],
                 className="heatmap-legend",
                 **{"aria-label": f"Color scale from {low:g} to {high:g}"},
