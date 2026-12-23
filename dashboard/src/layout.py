@@ -4,9 +4,6 @@
 the 2x2 heatmap and 2x2 state map share rows 3-4 (see assets/index.css).
 """
 
-import json
-from pathlib import Path
-
 from dash import dcc, html
 
 from .components.activity_heatmap import activity_heatmap
@@ -14,24 +11,17 @@ from .components.kpi_card import kpi_card
 from .components.sales_chart import sales_chart
 from .components.state_sales_map import state_sales_map
 from .components.theme_toggle import theme_toggle
+from .data.dashboard import load_dashboard
 from .theme import DEFAULT_THEME, THEME_STORE_ID
 from .types import ActivityHeatmapData, KpiCardData, SalesChartData, StateSalesMapData
 
-MOCK_PATH = Path(__file__).parent / "data" / "mock.json"
-
-
-def load_mock() -> dict:
-    """Read the same mock payload the React app bundles."""
-    with MOCK_PATH.open(encoding="utf-8") as f:
-        return json.load(f)
-
 
 def create_layout() -> html.Div:
-    mock = load_mock()
-    kpi_cards: list[KpiCardData] = mock["kpiCards"]
-    sales: SalesChartData = mock["salesChart"]
-    heatmap: ActivityHeatmapData = mock["activityHeatmap"]
-    state_map: StateSalesMapData = mock["stateSalesMap"]
+    data = load_dashboard()
+    kpi_cards: list[KpiCardData] = data["kpiCards"]
+    sales: SalesChartData = data["salesChart"]
+    heatmap: ActivityHeatmapData = data["activityHeatmap"]
+    state_map: StateSalesMapData = data["stateSalesMap"]
 
     return html.Div(
         [

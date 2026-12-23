@@ -1,6 +1,6 @@
 """Data shapes for the dashboard (port of ``dashboard/src/types.ts``).
 
-TypedDicts describe the plain dicts loaded from ``data/mock.json``; they are
+TypedDicts describe the plain dicts built by ``data/dashboard.py``; they are
 for editors and type checkers only and are not validated at runtime.
 """
 

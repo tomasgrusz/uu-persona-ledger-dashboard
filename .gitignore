@@ -1,5 +1,6 @@
 /data/personas.parquet
 /data/transactions.parquet
+/data/cache/
 
 .DS_Store
 node_modules

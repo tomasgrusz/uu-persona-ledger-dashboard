@@ -37,8 +37,8 @@ app.index_string = """<!DOCTYPE html>
   </body>
 </html>"""
 
-# A function (not a prebuilt tree) so the data is re-read on every page load,
-# which is where a real data source would plug in.
+# A function (not a prebuilt tree), evaluated per page load. The card data it
+# reads is computed from the parquet files once per process (src/data/dashboard.py).
 app.layout = create_layout
 
 # Exposed for production WSGI servers, e.g. `gunicorn app:server`.
