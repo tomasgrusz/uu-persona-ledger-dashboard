@@ -1,0 +1,1283 @@
+% Technická dokumentace projektu Persona Ledger Dashboard
+% Překlad: latexmk -xelatex uu-persona-ledger-dashboard-technickaDoc.tex
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{DejaVuSansMono}[Extension=.ttf,BoldFont=*-Bold,Scale=0.8]
+\usepackage[czech]{babel}
+\usepackage[a4paper,margin=20mm,top=22mm,headheight=14pt]{geometry}
+\usepackage{amsmath,graphicx,booktabs,array,tabularx,xcolor,enumitem,titlesec,fancyhdr,caption,float,needspace,microtype,multicol,tocloft}
+\usepackage{fvextra}
+\usepackage[hidelinks,unicode,pdftitle={Persona Ledger Dashboard: technická dokumentace},pdflang=cs]{hyperref}
+\graphicspath{{images/}}
+\definecolor{akcent}{HTML}{184F95}
+\definecolor{linka}{HTML}{B9C9DE}
+\titleformat{\section}{\sffamily\bfseries\Large\color{akcent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{akcent}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt plus 3pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt}{3pt}
+\setcounter{tocdepth}{2}
+\setlength{\cftbeforesecskip}{4pt}\setlength{\cftsubsecnumwidth}{2.6em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily Persona Ledger Dashboard}
+\fancyhead[R]{\footnotesize\sffamily Technická dokumentace}
+\fancyfoot[C]{\footnotesize\sffamily\thepage}
+\captionsetup{font=footnotesize,labelfont={bf,sf},skip=4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}
+\setlength{\intextsep}{6pt}
+\setlist{topsep=1pt,itemsep=1pt,parsep=0pt}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{{\ttfamily #1}}
+\newcommand{\stitek}[1]{\textsf{\textbf{\color{akcent}#1:}}}
+\newcommand{\polozka}[2]{\par\needspace{9\baselineskip}\vspace{3pt}{\ttfamily\bfseries #1}\hfill{\footnotesize\sffamily #2}\par\nopagebreak\vspace{-2pt}}
+\fvset{breaklines=true,breakanywhere=true,fontsize=\footnotesize,listparameters={\setlength{\topsep}{1pt}\setlength{\partopsep}{0pt}\setlength{\parskip}{0pt}}}
+\newenvironment{ukazka}{\VerbatimEnvironment\begin{Verbatim}[samepage=true,frame=leftline,framerule=1.2pt,rulecolor=\color{linka},framesep=6pt,xleftmargin=8pt]}{\end{Verbatim}}
+\newenvironment{prikaz}{\VerbatimEnvironment\begin{Verbatim}[frame=leftline,framerule=1.2pt,rulecolor=\color{linka},framesep=6pt,xleftmargin=8pt]}{\end{Verbatim}}
+
+\begin{document}
+\thispagestyle{empty}
+{\sffamily\raggedright{\color{akcent}\bfseries\fontsize{25}{30}\selectfont Persona Ledger Dashboard\par}
+\vspace{2mm}{\large Technická dokumentace a referenční manuál\par}
+\vspace{1mm}Semestrální projekt, Interpretace a prezentace dat, prosinec 2026\par}
+\vspace{5mm}
+\begin{center}\includegraphics[width=0.86\linewidth]{dashboard-light.png}\end{center}
+\renewcommand{\contentsname}{Obsah}
+\begin{multicols}{2}\footnotesize\tableofcontents\end{multicols}
+\clearpage
+
+\section{Úvod}
+\subsection{Účel a hlavní funkce}
+Persona Ledger Dashboard umožňuje interaktivní průzkum syntetických karetních transakcí z datasetu PersonaLedger. Je to lokální webová aplikace v Pythonu: Dash zajišťuje stránku a reakce na vstupy, Plotly grafy. Spojuje transakce s charakteristikami uživatelů a zobrazuje výdaje, vývoj sektorů, časové vzorce a geografické rozdíly. Každou z pěti karet lze samostatně filtrovat a upravit; nastavení se ukládá v prohlížeči.
+
+\subsection{Grafy a interaktivní prvky}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}L{0.22\linewidth}L{0.17\linewidth}Y@{}}\toprule
+\textbf{Vizualizace} & \textbf{Implementace} & \textbf{K čemu slouží}\\\midrule
+KPI karta (2×) & HTML & Jedna klíčová hodnota a její změna.\\
+Spojnicový graf & \code{go.\allowbreak{}Scatter} & Trendy a opakující se vzorce sektorů.\\
+Skládaný sloupcový graf & \code{go.\allowbreak{}Bar} & Celkový objem výdajů a podíl sektorů.\\
+Heatmapa & \code{go.\allowbreak{}Heatmap} & Aktivita podle dne v týdnu a hodiny.\\
+Choropletová mapa & \code{go.\allowbreak{}Choropleth} & Změna výdajů podle států USA.\\\bottomrule
+\end{tabularx}\end{center}
+Ovládání tvoří ikona tužky (editor karty), přepínač spojnicového a sloupcového grafu, tooltip s přesnými hodnotami a tlačítko světlého a tmavého režimu.
+
+\subsection{Architektura}
+\begin{minipage}[t]{0.55\linewidth}\vspace{0pt}\setlength{\parskip}{4pt}
+Aplikace má tři vrstvy:
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Datová} (\code{sources.\allowbreak{}py}, \code{sectors.\allowbreak{}py}, \code{locations.\allowbreak{}py}): načtení, normalizace, kategorizace a odvození polohy.
+\item \textbf{Analytická} (\code{data/\allowbreak{}dashboard.\allowbreak{}py}, \code{config.\allowbreak{}py}): filtrování, agregace, metriky a období.
+\item \textbf{Prezentační} (\code{components/\allowbreak{}}, \code{layout.\allowbreak{}py}, \code{assets/\allowbreak{}}): grafy, rozložení, ovládání a vzhled.
+\end{itemize}
+Vstupním bodem je \code{dashboard/\allowbreak{}app.\allowbreak{}py}. Moduly aplikace jsou v \code{dashboard/\allowbreak{}src/\allowbreak{}}, styly a skript editoru v \code{dashboard/\allowbreak{}assets/\allowbreak{}}, data v \code{data/\allowbreak{}}.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.41\linewidth}\vspace{0pt}\setlength{\parskip}{4pt}\centering\includegraphics[width=\linewidth]{architektura.jpg}
+\captionof{figure}{Vrstvy aplikace. Zdroj: vlastní zpracování s využitím AI.}\end{minipage}
+
+\section{Instalace a použití}
+\subsection{Závislosti}
+Projekt vyžaduje Python 3.11 nebo novější; ověřen byl s verzí 3.14.7.
+\begin{center}\small\begin{tabular}{@{}lll@{\qquad}lll@{}}\toprule
+\textbf{Knihovna} & \textbf{Požadavek} & \textbf{Ověřeno} & \textbf{Knihovna} & \textbf{Požadavek} & \textbf{Ověřeno}\\\midrule
+Dash & \code{\textgreater{}=4.\allowbreak{}5,\textless{}5} & 4.5.2 & PyArrow & bez omezení & 25.0.1\\
+Plotly & \code{\textgreater{}=7.\allowbreak{}2,\textless{}8} & 7.2.0 & NumPy & nepřímá závislost & 2.5.3\\
+pandas & bez omezení & 3.0.6 & huggingface\_hub & bez omezení & 2.1.1\\\bottomrule
+\end{tabular}\end{center}
+
+\subsection{Instalace a spuštění}
+V kořenové složce projektu:
+\begin{prikaz}
+python3 -m venv .venv                                   # 1. virtuální prostředí
+. .venv/bin/activate                                    #    Windows: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt               # 2. knihovny pro data
+python -m pip install -r dashboard/requirements.txt     #    Dash a Plotly
+python data/fetch-data.py                               # 3. stažení dat (asi 250 MB)
+cd dashboard
+python app.py                                           # 4. http://127.0.0.1:8050
+\end{prikaz}
+První spuštění zpracuje asi 30 milionů transakcí a uloží je do \code{data/\allowbreak{}cache/\allowbreak{}}; podle README trvá asi 30 sekund. Další spuštění jsou výrazně rychlejší. Aplikaci ukončí Ctrl+C. Chování mění proměnné prostředí: \code{PORT} (výchozí 8050), \code{DASH\_\allowbreak{}DEBUG} (1; hodnota 0 vypne vývojářský režim), \code{LEDGER\_\allowbreak{}AS\_\allowbreak{}OF} (2025-12-31, konec výchozích období) a \code{LEDGER\_\allowbreak{}DATA\_\allowbreak{}DIR} (složka s daty).
+
+\subsection{Používání}
+\begin{minipage}[t]{0.66\linewidth}\vspace{0pt}\setlength{\parskip}{4pt}
+\begin{enumerate}[leftmargin=1.5em]
+\item Klikněte na ikonu tužky v rohu karty.
+\item Změňte název, metriku, filtry nebo období.
+\item Uložte tlačítkem Apply nebo klávesou Enter v názvu. Cancel, křížek, Escape nebo kliknutí mimo dialog změny zahodí.
+\end{enumerate}
+Reset to defaults vyplní původní nastavení, uloží se až po Apply.
+
+\smallskip{\footnotesize\begin{tabularx}{\linewidth}{@{}L{0.25\linewidth}Yl@{}}\toprule
+\textbf{Pole} & \textbf{Význam} & \textbf{Karty}\\\midrule
+Title & Název, nejvýše 80 znaků & všechny\\
+Metric & Zobrazovaná metrika & KPI, heatmapa\\
+Interval & Den, týden nebo měsíc & graf\\
+Compare with & Srovnávací období & KPI, mapa\\
+Show change as & Procenta nebo absolutně & KPI\\
+Merchant types & Sektory; u grafu 1 až 8 & všechny\\
+Income levels, Regions & Příjem a odvozený region & všechny\\
+Card & Přítomnost karty & všechny\\
+Period & 7, 30, 90 nebo 365 dní; poslední celý měsíc, čtvrtletí nebo rok; vlastní rozsah 2024 až 2027 & všechny\\\bottomrule
+\end{tabularx}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\linewidth}\vspace{0pt}\setlength{\parskip}{4pt}\centering\includegraphics[width=\linewidth]{card-editor.png}
+\captionof{figure}{Editor KPI karty}\end{minipage}
+
+\smallskip
+Volba typu grafu přežije úpravu karty, po obnovení stránky se však vrátí spojnicový graf. Motiv a nastavení karet zůstávají uložené.
+
+\section{Data a metodika}
+\subsection{Zdroj a normalizace}
+\begin{minipage}[t]{0.57\linewidth}\vspace{0pt}\setlength{\parskip}{4pt}
+Skript \code{data/\allowbreak{}fetch-{}data.\allowbreak{}py} stahuje z datasetu \href{https://huggingface.co/datasets/capitalone/PersonaLedger}{capitalone/PersonaLedger} (Hugging Face, licence CC~BY~4.0) soubory \code{transactions.\allowbreak{}parquet} a \code{personas.\allowbreak{}parquet}. Obsahují 29\,812\,435 transakcí a 22\,018 uživatelů za leden 2024 až prosinec 2027.
+
+Modul \code{sources.\allowbreak{}py} převádí časy na sekundy bez časového pásma a příznak karty na logickou hodnotu: \code{yes} je přítomnost, \code{no}, \code{online} a \code{phone} nepřítomnost, ostatní jsou neznámé a při filtrování karty se vyřadí. K transakcím se podle \code{user\_\allowbreak{}id} připojí příjmová úroveň, stát a region.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.39\linewidth}\vspace{0pt}\setlength{\parskip}{4pt}\centering\includegraphics[width=\linewidth]{propojeni-dat.png}
+\captionof{figure}{Propojení dat. Zdroj: vlastní zpracování s využitím AI.}\end{minipage}
+
+\subsection{Sektory a poloha}
+Přibližně 24 tisíc různých hodnot \code{merchant\_\allowbreak{}type} řadí \code{sectors.\allowbreak{}py} regulárními výrazy do 12 sektorů: Grocery, Restaurants, Gas stations, Coffee shops, Retail, Entertainment, Utilities, Subscriptions, Travel, Health, Payments a Other. Platí první odpovídající pravidlo, specifická jsou před obecnými.
+
+Dataset neobsahuje polohu. Modul \code{locations.\allowbreak{}py} ji odhaduje ze čtyř textů persony: odstraní zavádějící fráze (například New York Times) a sečte váhy zmínek. Město se zkratkou státu má váhu 3 (Converse, TX), známé město 2 (Chicago), název státu 1 (Illinois). Vyhrává nejvyšší součet, při shodě dřívější uložená pozice. Stát se podařilo určit u 71,5 \% uživatelů; jde o odhad, ne o ověřenou polohu.
+
+\subsection{Metriky}
+Do výdajů vstupují jen transakce s kladnou částkou mimo sektor Payments. Obě krajní data období se započítávají. Částky jsou nominální.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}L{0.24\linewidth}Y@{}}\toprule
+Spend ($S$), Transactions ($N$) & Součet částek a počet vybraných transakcí.\\
+Average transaction & $S/N$; při $N=0$ je výsledek 0.\\
+Absolutní a relativní změna & Rozdíl proti srovnávacímu období; $100\cdot(\text{aktuální}/\text{předchozí}-1)$, při nulové předchozí hodnotě 0 \%.\\\bottomrule
+\end{tabularx}\end{center}
+
+\section{Komponenty dashboardu}
+\textbf{KPI karta} ukazuje hodnotu, změnu a aktivní filtry. Červená šipka dolů značí pokles, zelená nahoru růst nebo nulovou změnu; barva neříká, zda je změna příznivá.
+
+\textbf{Vývoj výdajů podle sektoru} sčítá výdaje po dnech, týdnech nebo měsících; chybějící hodnoty doplní nulami. Zobrazí nejvýše osm vybraných sektorů. Přepnutí grafu nemění data ani barvy.
+\begin{figure}[H]\centering\includegraphics[width=0.49\linewidth]{card-sales-line.png}\hfill\includegraphics[width=0.49\linewidth]{card-sales-bar.png}\caption{Výdaje podle sektoru jako spojnicový a skládaný sloupcový graf}\end{figure}
+
+\textbf{Časová heatmapa} agreguje transakce do matice 7 × 24. Záznamy s časem přesně 00:00:00 vynechává, protože u účtů a předplatného nemusí odpovídat skutečné době; součet se proto může lišit od ostatních karet. Sedm odstínů dělí rozsah aktuálního výběru na stejně široké intervaly. V tmavém režimu je vyšší hodnota světlejší, ve světlém tmavší.
+
+\textbf{Choropletová mapa} ukazuje procentní změnu výdajů ve státech s kladnými výdaji v obou obdobích, ostatní jsou neutrální. Sedm tříd oddělují hranice −10, −5, −1, +1, +5 a +10 \%; dolní hranice do třídy patří. Mapa nevypovídá o skutečném regionálním vývoji ani o místě transakce.
+\begin{figure}[H]\centering\includegraphics[width=0.49\linewidth]{card-heatmap.png}\hfill\includegraphics[width=0.49\linewidth]{card-map.png}\caption{Heatmapa aktivity a mapa meziroční změny výdajů}\end{figure}
+
+\section{Interaktivita, vzhled a výkon}
+\textbf{Callbacky.} Nastavení karty popisuje slovník \code{CardConfig}. Po stisku Apply callback \code{\_edit} zkontroluje formulář a uloží konfiguraci do \code{dcc.\allowbreak{}Store} (localStorage). Změna úložiště spustí \code{\_render}, který zavolá \code{card\_\allowbreak{}data()} a překreslí jen danou kartu díky zástupnému znaku \code{MATCH}. Vše načtené z prohlížeče kontroluje \code{normalize\_\allowbreak{}config()}.
+
+\textbf{Vzhled.} Mřížka CSS Grid má čtyři sloupce, do šířky 1100~px dva a do 600~px jeden. Barvy grafů jsou v \code{theme.\allowbreak{}py}, ostatní v \code{assets/\allowbreak{}index.\allowbreak{}css}.
+
+\textbf{Skript \code{assets/\allowbreak{}card\_\allowbreak{}editor.\allowbreak{}js}.} Zavírá editor klávesou Escape, drží Tab uvnitř dialogu a vrací fokus na tužku. Funkce \code{openEditor()} nemá parametry a vrací otevřený editor (\code{Element \textbar{} null}); \code{visibleFocusable(root)} vrací pole viditelných prvků v \code{root} (\code{Element}), které mohou získat fokus. Příklad: \code{visibleFocusable(openEditor())[\allowbreak{}0].\allowbreak{}focus()}.
+
+\textbf{Cache.} Normalizované tabulky jsou v \code{data/\allowbreak{}cache/\allowbreak{}} a obnoví se po změně zdroje nebo normalizačního kódu (klíč SHA-256). Načtené tabulky a nejvýše 256 výsledků karet zůstávají v paměti. Prohlížeč dostává jen agregovaná data.
+
+\section{Omezení a doporučení}
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Data} jsou syntetická a nereprezentují obyvatele USA. Počet uživatelů se v čase mění a ovlivňuje celkové výdaje; vhodné je doplnit výdaje na aktivního uživatele.
+\item \textbf{Odhady:} poloha pochází z textu a sektor z prvního odpovídajícího výrazu. Vhodné je ověřit vzorek zařazení a podíl Other.
+\item \textbf{Prázdné období:} změna při nulové referenci se zobrazí jako 0 \%. Podtitul mapy při nulovém souhrnu nebo změně −100 \% skončí dělením nulou. Doporučeno je zobrazit N/A.
+\item \textbf{Srovnání karet:} každá má vlastní filtry a období, před společnou interpretací je nutné je sjednotit. Barva sektoru se při změně výběru může změnit.
+\end{itemize}
+
+\section{Reference funkcí a tříd}
+Cesty modulů jsou relativní ke složce \code{dashboard/\allowbreak{}}, zkratka ř. označuje řádek definice. Názvy s úvodním podtržítkem jsou interní. Příklady používají skutečná data a spouštějí se v Pythonu ze složky \code{dashboard/\allowbreak{}}; popisovanou funkci je třeba importovat z jejího modulu. Příklady v modulu na sebe mohou navazovat, dlouhé výstupy jsou zalomené. Společná příprava:
+\begin{prikaz}
+from datetime import date
+from src.data.config import default_config
+from src.data.dashboard import card_data
+from src.theme import chart_theme
+
+cfg = default_config("total-spend")
+kpi = card_data("total-spend")
+sales = card_data("daily-sales-by-sector")
+heat = card_data("transactions-by-hour")
+state_map = card_data("state-sales-yoy")
+light = chart_theme("light")
+\end{prikaz}
+
+\subsection{Skripty bez funkcí: \code{app.\allowbreak{}py} a \code{data/\allowbreak{}fetch-{}data.\allowbreak{}py}}
+\code{app.\allowbreak{}py} vytváří objekty \code{app} (\code{dash.\allowbreak{}Dash}) a \code{server} (\code{flask.\allowbreak{}Flask}, pro nasazení WSGI, například \code{gunicorn app:server}; Gunicorn se instaluje zvlášť). \code{data/\allowbreak{}fetch-{}data.\allowbreak{}py} v kořeni projektu stáhne oba soubory Parquet do \code{data/\allowbreak{}} a existující přepíše.
+
+{\small\raggedright
+\subsection{Formátování hodnot: \code{src/\allowbreak{}formatting.\allowbreak{}py}}
+Převádí čísla, data a~hodiny na texty v~americkém formátu, které se zobrazují na kartách, osách a~v~tooltipech. Funkce jsou čisté: nemají vedlejší efekty a~nezávisí na Dashi.
+
+\polozka{\_compact(value, fixed\_\allowbreak{}decimal=False)}{ř.~19}
+Zkrátí nezáporné číslo na zápis s~příponou K, M, B nebo T a~nejvýše jedním desetinným místem. Pokud zaokrouhlení přeteče do vyšší jednotky, použije se vyšší přípona.\\
+\stitek{Parametry} \code{value} (\code{float}) nezáporné číslo; \code{fixed\_\allowbreak{}decimal} (\code{bool}) při \code{True} zachová i~nulové desetinné místo (styl měny).\\
+\stitek{Vrací} \code{str}: zkrácený text bez znaménka a~symbolu měny.
+\begin{ukazka}
+>>> _compact(12900)
+'12.9K'
+>>> _compact(1000, fixed_decimal=True)
+'1.0K'
+\end{ukazka}
+
+\polozka{format\_\allowbreak{}value(value, fmt)}{ř.~38}
+Hlavní formátovací funkce dashboardu. Hodnoty pod 1 000 vypisuje celé, větší zkracuje. Znaménko záměrně vynechává, protože směr změny vykresluje volající komponenta. Pro neznámý formát vyvolá \code{ValueError}.\\
+\stitek{Parametry} \code{value} (\code{float}) formátovaná hodnota; \code{fmt} (\code{ValueFormat}) formát \code{\textquotedbl{}currency\textquotedbl{}}, \code{\textquotedbl{}number\textquotedbl{}} nebo \code{\textquotedbl{}percent\textquotedbl{}}.\\
+\stitek{Vrací} \code{str}: text připravený k~zobrazení.
+\begin{ukazka}
+>>> format_value(45860481.52, "currency")
+'$45.9M'
+>>> format_value(-6.1, "percent")
+'6.1%'
+\end{ukazka}
+
+\polozka{format\_\allowbreak{}number(value)}{ř.~54}
+Vypíše celé číslo s~oddělovači tisíců; u~necelých hodnot ponechá nejvýše tři desetinná místa.\\
+\stitek{Parametry} \code{value} (\code{float}) formátované číslo.\\
+\stitek{Vrací} \code{str}: nezkrácený text čísla.
+\begin{ukazka}
+>>> format_number(10378)
+'10,378'
+\end{ukazka}
+
+\polozka{format\_\allowbreak{}change(change)}{ř.~59}
+Vypíše procentní změnu se znaménkem a~typografickým minusem.\\
+\stitek{Parametry} \code{change} (\code{float}) změna v~procentech.\\
+\stitek{Vrací} \code{str}: text změny s~jedním desetinným místem; nula má znaménko plus.
+\begin{ukazka}
+>>> format_change(-17.04)
+'−17.0%'
+\end{ukazka}
+
+\polozka{format\_\allowbreak{}date(iso)}{ř.~64}
+Převede datum ve formátu ISO na čitelný anglický zápis.\\
+\stitek{Parametry} \code{iso} (\code{str}) datum \code{YYYY-{}MM-{}DD}.\\
+\stitek{Vrací} \code{str}: text data.
+\begin{ukazka}
+>>> format_date("2025-09-01")
+'Sep 1, 2025'
+\end{ukazka}
+
+\polozka{format\_\allowbreak{}date\_\allowbreak{}range(date\_\allowbreak{}range)}{ř.~70}
+Popíše klouzavé nebo přesně vymezené období.\\
+\stitek{Parametry} \code{date\_\allowbreak{}range} (\code{DateRange}) slovník typu \code{RollingDateRange} nebo \code{ExactDateRange}.\\
+\stitek{Vrací} \code{str}: popis období pro štítek Period.
+\begin{ukazka}
+>>> format_date_range(kpi["dateRange"])
+'Dec 2, 2025 – Dec 31, 2025'
+>>> format_date_range({"type": "rolling", "days": 30})
+'Last 30 days'
+\end{ukazka}
+
+\polozka{format\_\allowbreak{}hour(hour)}{ř.~76}
+Převede hodinu na dvanáctihodinový zápis pro tooltip a~podtitul heatmapy.\\
+\stitek{Parametry} \code{hour} (\code{int}) hodina 0 až 23.\\
+\stitek{Vrací} \code{str}: hodina s~označením AM nebo PM.
+\begin{ukazka}
+>>> format_hour(13)
+'1 PM'
+\end{ukazka}
+
+\polozka{format\_\allowbreak{}hour\_\allowbreak{}short(hour)}{ř.~81}
+Zkrácená podoba hodiny pro popisky vodorovné osy heatmapy.\\
+\stitek{Parametry} \code{hour} (\code{int}) hodina 0 až 23.\\
+\stitek{Vrací} \code{str}: hodina s~příponou \code{a} nebo \code{p}.
+\begin{ukazka}
+>>> format_hour_short(0), format_hour_short(13)
+('12a', '1p')
+\end{ukazka}
+
+\subsection{Rozložení stránky: \code{src/\allowbreak{}layout.\allowbreak{}py}}
+Skládá celou stránku z~karet, úložiště motivu a~přepínače režimu.
+
+\polozka{create\_\allowbreak{}layout()}{ř.~15}
+Vytvoří strom komponent stránky. Aplikace ji předává do \code{app.\allowbreak{}layout} jako funkci, takže se vyhodnotí při každém načtení stránky. Pro každé ID z~\code{card\_\allowbreak{}ids()} vloží jeden \code{card\_\allowbreak{}slot()}.\\
+\stitek{Parametry} žádné.\\
+\stitek{Vrací} \code{html.\allowbreak{}Div}: kořenový prvek s~úložištěm \code{theme-{}store}, mřížkou karet a~přepínačem motivu.
+\begin{ukazka}
+>>> [type(child).__name__ for child in create_layout().children]
+['Store', 'Main', 'Button']
+\end{ukazka}
+
+\subsection{Barevné motivy: \code{src/\allowbreak{}theme.\allowbreak{}py}}
+Obsahuje palety světlého a~tmavého režimu a~společný vzhled grafů. Plotly neumí číst proměnné CSS, proto se zde opakují barvy z~\code{assets/\allowbreak{}index.\allowbreak{}css}; při změně je nutné upravit obě místa.
+
+Konstanty: \code{DEFAULT\_\allowbreak{}THEME} (výchozí režim \code{\textquotedbl{}dark\textquotedbl{}}), \code{CHART\_\allowbreak{}THEMES} (slovník obou palet), \code{GRAPH\_\allowbreak{}CONFIG} (vypnutá lišta Plotly a~přibližování) a~\code{THEME\_\allowbreak{}STORE\_\allowbreak{}ID} (ID úložiště aktivního motivu).
+
+\polozka{class ChangeBin}{ř.~26}
+Jedna třída divergentní barevné škály mapy. Dolní hranice do třídy patří, horní hranici určuje následující třída.\\
+\stitek{Atributy} \code{min} (\code{float}) dolní hranice změny v~procentech; u~první třídy \code{-{}math.\allowbreak{}inf}; \code{color} (\code{str}) barva třídy v~hexadecimálním zápisu.
+\begin{ukazka}
+>>> light.change_bins[1]
+ChangeBin(min=-10, color='#e8797b')
+\end{ukazka}
+
+\polozka{class ChartTheme}{ř.~33}
+Neměnná paleta jednoho grafického režimu.\\
+\stitek{Atributy} \code{surface} (\code{str}) pozadí karty a~barva mezer mezi segmenty; \code{surface\_\allowbreak{}2} (\code{str}) pozadí tooltipu; \code{grid} (\code{str}) mřížka grafu a~podklad mapy; \code{text\_\allowbreak{}primary} (\code{str}) hlavní text; \code{text\_\allowbreak{}secondary} (\code{str}) druhotný text, například popisky čar; \code{text\_\allowbreak{}muted} (\code{str}) tlumený text os; \code{cursor\_\allowbreak{}fill} (\code{str}) výplň kurzoru; \code{series} (\code{tuple[\allowbreak{}str, .\allowbreak{}.\allowbreak{}.\allowbreak{}]}) osm barev pro sektory; \code{sequential} (\code{tuple[\allowbreak{}str, .\allowbreak{}.\allowbreak{}.\allowbreak{}]}) sedm odstínů modré od nízkých hodnot k~vysokým; \code{change\_\allowbreak{}bins} (\code{tuple[\allowbreak{}ChangeBin, .\allowbreak{}.\allowbreak{}.\allowbreak{}]}) sedm tříd změny pro mapu.
+\begin{ukazka}
+>>> light.surface, len(light.series), len(light.sequential)
+('#fcfcfb', 8, 7)
+\end{ukazka}
+
+\polozka{chart\_\allowbreak{}theme(mode)}{ř.~97}
+Vrátí paletu zvoleného režimu. Neznámá nebo chybějící hodnota znamená tmavý režim.\\
+\stitek{Parametry} \code{mode} (\code{str \textbar{} None}) \code{\textquotedbl{}dark\textquotedbl{}}, \code{\textquotedbl{}light\textquotedbl{}} nebo \code{None}.\\
+\stitek{Vrací} \code{ChartTheme}: paleta režimu.
+\begin{ukazka}
+>>> chart_theme("light").surface, chart_theme(None).surface
+('#fcfcfb', '#1a1a19')
+\end{ukazka}
+
+\polozka{change\_\allowbreak{}bin\_\allowbreak{}index(change, bins)}{ř.~102}
+Najde barevnou třídu, do které spadá procentní změna.\\
+\stitek{Parametry} \code{change} (\code{float}) změna v~procentech; \code{bins} (\code{tuple[\allowbreak{}ChangeBin, .\allowbreak{}.\allowbreak{}.\allowbreak{}]}) třídy seřazené vzestupně podle dolní hranice.\\
+\stitek{Vrací} \code{int}: index třídy, u~výchozí škály 0 až 6.
+\begin{ukazka}
+>>> change_bin_index(-7.5, light.change_bins)
+1
+>>> change_bin_index(5, light.change_bins)
+5
+\end{ukazka}
+
+\polozka{color\_\allowbreak{}for\_\allowbreak{}change(change, bins)}{ř.~107}
+Vrátí přímo barvu odpovídající procentní změně.\\
+\stitek{Parametry} \code{change} (\code{float}) změna v~procentech; \code{bins} (\code{tuple[\allowbreak{}ChangeBin, .\allowbreak{}.\allowbreak{}.\allowbreak{}]}) třídy barevné škály.\\
+\stitek{Vrací} \code{str}: hexadecimální barva.
+\begin{ukazka}
+>>> color_for_change(12, light.change_bins)
+'#1f8a37'
+\end{ukazka}
+
+\polozka{discrete\_\allowbreak{}colorscale(colors)}{ř.~111}
+Sestaví stupňovitou škálu pro Plotly. Každá barva vyplní stejně široké pásmo a~mezi pásmy nevzniká přechod.\\
+\stitek{Parametry} \code{colors} (\code{tuple[\allowbreak{}str, .\allowbreak{}.\allowbreak{}.\allowbreak{}]}) barvy v~pořadí od nejnižší hodnoty.\\
+\stitek{Vrací} \code{list[\allowbreak{}list]}: dvojice pozice a~barvy v~rozsahu 0 až 1.
+\begin{ukazka}
+>>> discrete_colorscale(("#000", "#fff"))
+[[0.0, '#000'], [0.5, '#000'], [0.5, '#fff'], [1.0, '#fff']]
+\end{ukazka}
+
+\polozka{base\_\allowbreak{}layout(theme)}{ř.~125}
+Připraví nastavení společné všem grafům: průhledné pozadí, písmo, nulové okraje a~vzhled tooltipu.\\
+\stitek{Parametry} \code{theme} (\code{ChartTheme}) paleta aktivního režimu.\\
+\stitek{Vrací} \code{dict}: slovník pro \code{Figure.\allowbreak{}update\_\allowbreak{}layout()}.
+\begin{ukazka}
+>>> base_layout(light)["showlegend"]
+False
+\end{ukazka}
+
+\subsection{Datové typy: \code{src/\allowbreak{}types.\allowbreak{}py}}
+Popisuje strukturu slovníků předávaných mezi vrstvami. Typy odvozené z~\code{TypedDict} slouží editorům a~nástrojům pro kontrolu typů; za běhu se neověřují. Modul dále definuje aliasy \code{ValueFormat}, \code{DateRange}, \code{DailySales}, \code{CardKind}, \code{Metric}, \code{PeriodPreset} a~\code{Comparison}.
+
+\polozka{class RollingDateRange}{ř.~12}
+Klouzavé období vyjádřené počtem dní.\\
+\stitek{Atributy} \code{type} (\code{Literal[\allowbreak{}\textquotesingle{}rolling\textquotesingle{}]}) rozlišovací hodnota \code{\textquotedbl{}rolling\textquotedbl{}}; \code{days} (\code{int}) počet dní.
+\begin{ukazka}
+>>> RollingDateRange(type="rolling", days=30)
+{'type': 'rolling', 'days': 30}
+\end{ukazka}
+
+\polozka{class ExactDateRange}{ř.~17}
+Přesné období; obě krajní data do něj patří.\\
+\stitek{Atributy} \code{type} (\code{Literal[\allowbreak{}\textquotesingle{}exact\textquotesingle{}]}) rozlišovací hodnota \code{\textquotedbl{}exact\textquotedbl{}}; \code{start} (\code{str}) první den ve formátu ISO; \code{end} (\code{str}) poslední den ve formátu ISO.
+\begin{ukazka}
+>>> kpi["dateRange"]
+{'type': 'exact', 'start': '2025-12-02', 'end': '2025-12-31'}
+\end{ukazka}
+
+\polozka{class Dimension}{ř.~27}
+Jeden štítek s~aktivním filtrem.\\
+\stitek{Atributy} \code{label} (\code{str}) název filtru; \code{value} (\code{str}) zobrazená hodnota.
+\begin{ukazka}
+>>> kpi["dimensions"][0]
+{'label': 'Merchant type', 'value': 'All'}
+\end{ukazka}
+
+\polozka{class Delta}{ř.~32}
+Změna KPI proti srovnávacímu období.\\
+\stitek{Atributy} \code{value} (\code{float}) velikost změny včetně znaménka; \code{format} (\code{ValueFormat}) formát hodnoty; \code{comparison} (\code{str}) popis srovnávacího období.
+\begin{ukazka}
+>>> kpi["delta"]
+{'value': -6.1, 'format': 'percent', 'comparison': 'vs prior 30 days'}
+\end{ukazka}
+
+\polozka{class KpiCardData}{ř.~39}
+Data KPI karty vytvořená funkcí \code{\_kpi()}.\\
+\stitek{Atributy} \code{id} (\code{str}) identifikátor karty; \code{label} (\code{str}) název karty; \code{value} (\code{float}) hodnota metriky; \code{format} (\code{ValueFormat}) formát hodnoty; \code{dimensions} (\code{list[\allowbreak{}Dimension]}) štítky filtrů; \code{dateRange} (\code{DateRange}) zobrazené období; \code{delta} (\code{NotRequired[\allowbreak{}Delta]}) nepovinná změna; chybí, je-li srovnání vypnuto.
+\begin{ukazka}
+>>> kpi["value"], kpi["format"]
+(45860481.52, 'currency')
+\end{ukazka}
+
+\polozka{class Sector}{ř.~53}
+Sektor zobrazený v~grafu.\\
+\stitek{Atributy} \code{key} (\code{str}) interní klíč; \code{label} (\code{str}) zobrazovaný název.
+\begin{ukazka}
+>>> sales["sectors"][0]
+{'key': 'grocery_store', 'label': 'Grocery'}
+\end{ukazka}
+
+\polozka{class SalesChartData}{ř.~63}
+Data grafu výdajů podle sektoru vytvořená funkcí \code{\_sales()}.\\
+\stitek{Atributy} \code{id} (\code{str}) identifikátor karty; \code{label} (\code{str}) název karty; \code{dimensions} (\code{list[\allowbreak{}Dimension]}) štítky filtrů; \code{dateRange} (\code{DateRange}) zobrazené období; \code{sectors} (\code{list[\allowbreak{}Sector]}) vybrané sektory v~pořadí barev; \code{interval} (\code{str}) granularita \code{\textquotedbl{}day\textquotedbl{}}, \code{\textquotedbl{}week\textquotedbl{}} nebo \code{\textquotedbl{}month\textquotedbl{}}; \code{series} (\code{list[\allowbreak{}DailySales]}) řádky s~datem a~částkou za každý sektor.
+\begin{ukazka}
+>>> sales["interval"], len(sales["series"])
+('day', 31)
+>>> sales["series"][0]
+{'date': '2025-12-01', 'grocery_store': 18481.08, 'restaurant': 16433.57,
+ 'gas_station': 10456.93, 'coffee_shop': 780.04}
+\end{ukazka}
+
+\polozka{class ActivityHeatmapData}{ř.~77}
+Data časové heatmapy vytvořená funkcí \code{\_heatmap()}.\\
+\stitek{Atributy} \code{id} (\code{str}) identifikátor karty; \code{label} (\code{str}) název karty; \code{metric} (\code{str}) název metriky pro tooltip; \code{format} (\code{ValueFormat}) formát hodnot buněk; \code{dimensions} (\code{list[\allowbreak{}Dimension]}) štítky filtrů; \code{dateRange} (\code{DateRange}) zobrazené období; \code{days} (\code{list[\allowbreak{}str]}) zkratky dnů od pondělí; \code{values} (\code{list[\allowbreak{}list[\allowbreak{}float]]}) matice 7 × 24; první index je den, druhý hodina.
+\begin{ukazka}
+>>> len(heat["values"]), len(heat["values"][0])
+(7, 24)
+>>> heat["values"][5][10]    # sobota, 10. hodina
+13787.0
+\end{ukazka}
+
+\polozka{class StateSales}{ř.~94}
+Výdaje a~změna v~jednom státě.\\
+\stitek{Atributy} \code{state} (\code{str}) plný anglický název státu; \code{sales} (\code{float}) výdaje v~aktuálním období; \code{change} (\code{float}) změna v~procentech.
+\begin{ukazka}
+>>> state_map["states"][0]
+{'state': 'Alaska', 'sales': 205320.55, 'change': -22.3}
+\end{ukazka}
+
+\polozka{class StateSalesMapData}{ř.~102}
+Data mapy vytvořená funkcí \code{\_state\_\allowbreak{}map()}.\\
+\stitek{Atributy} \code{id} (\code{str}) identifikátor karty; \code{label} (\code{str}) název karty; \code{metric} (\code{str}) název metriky, vždy \code{\textquotedbl{}Sales\textquotedbl{}}; \code{comparison} (\code{NotRequired[\allowbreak{}str]}) nepovinný popis srovnání; \code{dimensions} (\code{list[\allowbreak{}Dimension]}) štítky filtrů; \code{dateRange} (\code{DateRange}) zobrazené období; \code{states} (\code{list[\allowbreak{}StateSales]}) hodnoty jednotlivých států.
+\begin{ukazka}
+>>> state_map["comparison"], len(state_map["states"])
+('Year over year', 51)
+\end{ukazka}
+
+\polozka{class Period}{ř.~128}
+Časové období uložené v~konfiguraci karty.\\
+\stitek{Atributy} \code{preset} (\code{PeriodPreset}) typ období; \code{end} (\code{str}) referenční nebo poslední den ve formátu ISO; \code{start} (\code{NotRequired[\allowbreak{}str]}) první den; používá se jen u~\code{\textquotedbl{}custom\textquotedbl{}}.
+\begin{ukazka}
+>>> cfg["period"]
+{'preset': 'last_30_days', 'end': '2025-12-31'}
+\end{ukazka}
+
+\polozka{class CardConfig}{ř.~135}
+Kompletní nastavení karty, které upravuje editor. Prázdný seznam filtru znamená všechny hodnoty. Klíče, které daný druh karty nepoužívá, se ignorují.\\
+\stitek{Atributy} \code{version} (\code{int}) verze struktury konfigurace; \code{label} (\code{str}) název karty; \code{metric} (\code{Metric}) \code{\textquotedbl{}spend\textquotedbl{}}, \code{\textquotedbl{}transactions\textquotedbl{}} nebo \code{\textquotedbl{}avg\_\allowbreak{}ticket\textquotedbl{}}; \code{sectors} (\code{list[\allowbreak{}str]}) vybrané sektory; \code{income\_\allowbreak{}levels} (\code{list[\allowbreak{}str]}) příjmové skupiny; \code{regions} (\code{list[\allowbreak{}str]}) regiony USA; \code{card\_\allowbreak{}present} (\code{str}) \code{\textquotedbl{}any\textquotedbl{}}, \code{\textquotedbl{}yes\textquotedbl{}} nebo \code{\textquotedbl{}no\textquotedbl{}}; \code{period} (\code{Period}) časové období; \code{comparison} (\code{Comparison}) \code{\textquotedbl{}previous\_\allowbreak{}period\textquotedbl{}}, \code{\textquotedbl{}previous\_\allowbreak{}year\textquotedbl{}} nebo \code{\textquotedbl{}none\textquotedbl{}}; \code{delta\_\allowbreak{}format} (\code{str}) \code{\textquotedbl{}percent\textquotedbl{}} nebo \code{\textquotedbl{}absolute\textquotedbl{}}; \code{interval} (\code{str}) \code{\textquotedbl{}day\textquotedbl{}}, \code{\textquotedbl{}week\textquotedbl{}} nebo \code{\textquotedbl{}month\textquotedbl{}}.
+\begin{ukazka}
+>>> cfg["metric"], cfg["comparison"], cfg["delta_format"]
+('spend', 'previous_period', 'percent')
+\end{ukazka}
+
+\subsection{Státy a regiony USA: \code{src/\allowbreak{}us\_\allowbreak{}states.\allowbreak{}py}}
+Modul neobsahuje funkce, pouze převodní slovníky pro 50 států a~District of Columbia:
+
+\begin{itemize}
+\item \code{STATE\_\allowbreak{}CODES}: název státu na kód USPS, například Texas na \code{TX},
+\item \code{STATE\_\allowbreak{}NAMES}: kód USPS na název státu,
+\item \code{REGIONS}: region na seznam kódů (Northeast 9, Midwest 12, South 17, West 13),
+\item \code{STATE\_\allowbreak{}REGIONS}: kód USPS na region.
+\end{itemize}
+
+\begin{ukazka}
+>>> from src.us_states import STATE_CODES, STATE_REGIONS
+>>> STATE_CODES["Texas"], STATE_REGIONS["TX"]
+('TX', 'South')
+\end{ukazka}
+
+\subsection{Konfigurace karet a období: \code{src/\allowbreak{}data/\allowbreak{}config.\allowbreak{}py}}
+Definuje výchozí nastavení karet, nabídky editoru, kontrolu konfigurace a~výpočet období.
+
+Hlavní konstanty: \code{CARDS} (ID karty na druh a~výchozí konfiguraci), \code{CONFIG\_\allowbreak{}VERSION} (verze struktury, nyní 1), \code{AS\_\allowbreak{}OF} (referenční datum), \code{DATA\_\allowbreak{}START} a~\code{DATA\_\allowbreak{}END} (1. 1. 2024 a~31. 12. 2027), \code{MAX\_\allowbreak{}CHART\_\allowbreak{}SECTORS} (8) a~seznamy voleb s~příponou \code{\_OPTIONS}.
+
+\polozka{\_config(**overrides)}{ř.~95}
+Vytvoří konfiguraci z~hluboké kopie základního nastavení \code{\_BASE} a~zadaných změn.\\
+\stitek{Parametry} \code{**overrides} (libovolné) klíče \code{CardConfig}, které se mají přepsat.\\
+\stitek{Vrací} \code{CardConfig}: nová konfigurace.
+\begin{ukazka}
+>>> _config(label="Travel", sectors=["travel"])["sectors"]
+['travel']
+\end{ukazka}
+
+\polozka{\_period(preset)}{ř.~99}
+Vytvoří období končící referenčním datem \code{AS\_\allowbreak{}OF}.\\
+\stitek{Parametry} \code{preset} (\code{str}) typ období.\\
+\stitek{Vrací} \code{Period}: slovník období.
+\begin{ukazka}
+>>> _period("quarter")
+{'preset': 'quarter', 'end': '2025-12-31'}
+\end{ukazka}
+
+\polozka{default\_\allowbreak{}config(card\_\allowbreak{}id)}{ř.~142}
+Vrátí samostatnou kopii výchozí konfigurace, kterou lze bezpečně měnit. Neznámé ID vyvolá \code{KeyError}.\\
+\stitek{Parametry} \code{card\_\allowbreak{}id} (\code{str}) identifikátor karty z~\code{CARDS}.\\
+\stitek{Vrací} \code{CardConfig}: výchozí konfigurace.
+\begin{ukazka}
+>>> default_config("restaurant-spend-high-income")["income_levels"]
+['high income']
+\end{ukazka}
+
+\polozka{card\_\allowbreak{}kind(card\_\allowbreak{}id)}{ř.~146}
+Zjistí druh karty.\\
+\stitek{Parametry} \code{card\_\allowbreak{}id} (\code{str}) identifikátor karty z~\code{CARDS}.\\
+\stitek{Vrací} \code{CardKind}: \code{\textquotedbl{}kpi\textquotedbl{}}, \code{\textquotedbl{}sales\textquotedbl{}}, \code{\textquotedbl{}heatmap\textquotedbl{}} nebo \code{\textquotedbl{}map\textquotedbl{}}.
+\begin{ukazka}
+>>> card_kind("state-sales-yoy")
+'map'
+\end{ukazka}
+
+\polozka{\_iso(value, fallback)}{ř.~153}
+Ověří datum a~omezí je na rozsah dat. Nečitelnou hodnotu nahradí záložním datem.\\
+\stitek{Parametry} \code{value} (libovolný) hodnota z~prohlížeče; \code{fallback} (\code{date}) záložní datum.\\
+\stitek{Vrací} \code{str}: datum ve formátu ISO.
+\begin{ukazka}
+>>> _iso("2030-01-01", date(2025, 12, 31))
+'2027-12-31'
+>>> _iso("neplatné", date(2025, 12, 31))
+'2025-12-31'
+\end{ukazka}
+
+\polozka{\_subset(values, options)}{ř.~161}
+Ponechá pouze povolené hodnoty a~seřadí je podle pořadí nabídky.\\
+\stitek{Parametry} \code{values} (\code{list \textbar{} None}) vybrané hodnoty; \code{options} (\code{list[\allowbreak{}dict]}) nabídka se slovníky obsahujícími \code{value}.\\
+\stitek{Vrací} \code{list[\allowbreak{}str]}: platné hodnoty.
+\begin{ukazka}
+>>> _subset(["retail", "grocery_store", "xyz"], SECTOR_OPTIONS)
+['grocery_store', 'retail']
+\end{ukazka}
+
+\polozka{\_choice(value, options, fallback)}{ř.~167}
+Ověří hodnotu výběru s~jedinou možností.\\
+\stitek{Parametry} \code{value} (libovolný) vybraná hodnota; \code{options} (\code{list[\allowbreak{}dict]}) nabídka povolených hodnot; \code{fallback} (\code{str}) náhrada za neplatnou hodnotu.\\
+\stitek{Vrací} \code{str}: platná hodnota.
+\begin{ukazka}
+>>> _choice("hour", INTERVAL_OPTIONS, "day")
+'day'
+\end{ukazka}
+
+\polozka{normalize\_\allowbreak{}config(card\_\allowbreak{}id, config)}{ř.~171}
+Z~libovolného vstupu z~prohlížeče vytvoří úplnou a~platnou konfiguraci. Neplatné hodnoty nahradí výchozími, název zkrátí na 80 znaků, prohozená data vlastního období seřadí a~u~grafu omezí počet sektorů na osm. Při jiné verzi struktury vrátí celé výchozí nastavení.\\
+\stitek{Parametry} \code{card\_\allowbreak{}id} (\code{str}) identifikátor karty; \code{config} (\code{dict \textbar{} None}) kontrolovaná konfigurace.\\
+\stitek{Vrací} \code{CardConfig}: konfigurace, které může datová vrstva důvěřovat.
+\begin{ukazka}
+>>> raw = {"version": 1, "metric": "xyz", "sectors": ["restaurant", "xyz"],
+...        "period": {"preset": "custom", "start": "2025-05-10", "end": "2025-05-01"}}
+>>> clean = normalize_config("total-spend", raw)
+>>> clean["metric"], clean["sectors"]
+('spend', ['restaurant'])
+>>> clean["period"]
+{'preset': 'custom', 'end': '2025-05-10', 'start': '2025-05-01'}
+\end{ukazka}
+
+\polozka{\_month\_\allowbreak{}start(d)}{ř.~214}
+Najde první den měsíce.\\
+\stitek{Parametry} \code{d} (\code{date}) libovolný den.\\
+\stitek{Vrací} \code{date}: první den téhož měsíce.
+\begin{ukazka}
+>>> _month_start(date(2025, 11, 15))
+datetime.date(2025, 11, 1)
+\end{ukazka}
+
+\polozka{\_quarter\_\allowbreak{}start(d)}{ř.~218}
+Najde první den kalendářního čtvrtletí.\\
+\stitek{Parametry} \code{d} (\code{date}) libovolný den.\\
+\stitek{Vrací} \code{date}: první den téhož čtvrtletí.
+\begin{ukazka}
+>>> _quarter_start(date(2025, 11, 15))
+datetime.date(2025, 10, 1)
+\end{ukazka}
+
+\polozka{\_full(end, start\_\allowbreak{}of)}{ř.~222}
+Najde celý měsíc, čtvrtletí nebo rok končící zadaným dnem. Pokud v~tento den jednotka nekončí, vrátí předchozí dokončenou.\\
+\stitek{Parametry} \code{end} (\code{date}) referenční den; \code{start\_\allowbreak{}of} (\code{Callable}) funkce vracející začátek jednotky, například \code{\_month\_\allowbreak{}start}.\\
+\stitek{Vrací} \code{tuple[\allowbreak{}date, date]}: první a~poslední den jednotky.
+\begin{ukazka}
+>>> _full(date(2025, 11, 15), _month_start)
+(datetime.date(2025, 10, 1), datetime.date(2025, 10, 31))
+\end{ukazka}
+
+\polozka{resolve\_\allowbreak{}period(period)}{ř.~236}
+Převede nastavení období na konkrétní krajní data. Obě data do období patří.\\
+\stitek{Parametry} \code{period} (\code{Period}) období z~konfigurace karty.\\
+\stitek{Vrací} \code{tuple[\allowbreak{}date, date]}: první a~poslední den.
+\begin{ukazka}
+>>> resolve_period({"preset": "last_30_days", "end": "2025-12-31"})
+(datetime.date(2025, 12, 2), datetime.date(2025, 12, 31))
+>>> resolve_period({"preset": "quarter", "end": "2025-11-15"})
+(datetime.date(2025, 7, 1), datetime.date(2025, 9, 30))
+\end{ukazka}
+
+\polozka{year\_\allowbreak{}earlier(d)}{ř.~247}
+Posune datum o~rok zpět; 29. únor převede na 28. únor.\\
+\stitek{Parametry} \code{d} (\code{date}) výchozí datum.\\
+\stitek{Vrací} \code{date}: datum o~rok dříve.
+\begin{ukazka}
+>>> year_earlier(date(2024, 2, 29))
+datetime.date(2023, 2, 28)
+\end{ukazka}
+
+\polozka{comparison\_\allowbreak{}period(period, comparison)}{ř.~251}
+Určí období, se kterým se karta porovnává. U~kalendářních jednotek vrátí předchozí celou jednotku, jinak bezprostředně předcházející stejně dlouhý úsek.\\
+\stitek{Parametry} \code{period} (\code{Period}) aktuální období; \code{comparison} (\code{str}) způsob srovnání.\\
+\stitek{Vrací} \code{tuple[\allowbreak{}date, date] \textbar{} None}: krajní data srovnávacího období; \code{None} při vypnutém srovnání.
+\begin{ukazka}
+>>> comparison_period({"preset": "last_30_days", "end": "2025-12-31"}, "previous_period")
+(datetime.date(2025, 11, 2), datetime.date(2025, 12, 1))
+\end{ukazka}
+
+\polozka{comparison\_\allowbreak{}label(period, comparison)}{ř.~264}
+Vytvoří popisek srovnání pro KPI kartu. Volá se jen tehdy, když srovnávací období existuje.\\
+\stitek{Parametry} \code{period} (\code{Period}) aktuální období; \code{comparison} (\code{str}) způsob srovnání.\\
+\stitek{Vrací} \code{str}: anglický popisek.
+\begin{ukazka}
+>>> comparison_label({"preset": "quarter", "end": "2025-12-31"}, "previous_period")
+'vs previous quarter'
+\end{ukazka}
+
+\subsection{Výpočet dat karet: \code{src/\allowbreak{}data/\allowbreak{}dashboard.\allowbreak{}py}}
+Z~konfigurace karty vypočítá data k~vykreslení. Slovník \code{\_BUILDERS} přiřazuje každému druhu karty jednu z~funkcí \code{\_kpi()}, \code{\_sales()}, \code{\_heatmap()} a~\code{\_state\_\allowbreak{}map()}; zvenku se volá pouze \code{card\_\allowbreak{}data()}.
+
+\polozka{\_spend(start, end, config)}{ř.~56}
+Vybere výdajové transakce v~období podle filtrů a~připojí k~nim příjmovou úroveň, stát a~region uživatele. Vynechá nekladné částky a~sektor \code{payment}.\\
+\stitek{Parametry} \code{start} (\code{date}) první den včetně; \code{end} (\code{date}) poslední den včetně; \code{config} (\code{CardConfig}) konfigurace s~filtry.\\
+\stitek{Vrací} \code{pd.\allowbreak{}DataFrame}: tabulka transakcí s~osmi sloupci.
+\begin{ukazka}
+>>> rows = _spend(date(2025, 12, 1), date(2025, 12, 31), cfg)
+>>> rows.shape
+(759568, 8)
+>>> list(rows.columns)
+['user_id', 'ts', 'sector', 'card_present', 'amount', 'income_level', 'state', 'region']
+\end{ukazka}
+
+\polozka{\_measure(rows, metric)}{ř.~82}
+Vypočítá metriku z~vybraných transakcí.\\
+\stitek{Parametry} \code{rows} (\code{pd.\allowbreak{}DataFrame}) výstup funkce \code{\_spend()}; \code{metric} (\code{str}) \code{\textquotedbl{}spend\textquotedbl{}}, \code{\textquotedbl{}transactions\textquotedbl{}} nebo \code{\textquotedbl{}avg\_\allowbreak{}ticket\textquotedbl{}}.\\
+\stitek{Vrací} \code{float}: hodnota metriky; průměr z~prázdného výběru je 0.
+\begin{ukazka}
+>>> _measure(rows, "transactions"), _measure(rows, "avg_ticket")
+(759568.0, 66.34)
+\end{ukazka}
+
+\polozka{\_metric\_\allowbreak{}format(metric)}{ř.~91}
+Určí formát zobrazení metriky.\\
+\stitek{Parametry} \code{metric} (\code{str}) název metriky.\\
+\stitek{Vrací} \code{str}: \code{\textquotedbl{}number\textquotedbl{}} pro počet transakcí, jinak \code{\textquotedbl{}currency\textquotedbl{}}.
+\begin{ukazka}
+>>> _metric_format("avg_ticket")
+'currency'
+\end{ukazka}
+
+\polozka{\_pct\_\allowbreak{}change(current, prior)}{ř.~95}
+Vypočítá relativní změnu v~procentech na jedno desetinné místo.\\
+\stitek{Parametry} \code{current} (\code{float}) aktuální hodnota; \code{prior} (\code{float}) srovnávací hodnota.\\
+\stitek{Vrací} \code{float}: změna v~procentech; při nulové srovnávací hodnotě 0.
+\begin{ukazka}
+>>> _pct_change(110, 100), _pct_change(5, 0)
+(10.0, 0.0)
+\end{ukazka}
+
+\polozka{\_list\_\allowbreak{}value(values, labels, limit=2)}{ř.~102}
+Zkrátí seznam vybraných hodnot pro štítek filtru.\\
+\stitek{Parametry} \code{values} (\code{list[\allowbreak{}str]}) vybrané klíče; \code{labels} (\code{dict[\allowbreak{}str, str]}) převod klíčů na názvy; \code{limit} (\code{int}) počet vypsaných názvů.\\
+\stitek{Vrací} \code{str}: text štítku; prázdný výběr je \code{All}.
+\begin{ukazka}
+>>> _list_value(["restaurant", "retail", "travel"], SECTOR_LABELS)
+'Restaurants, Retail +1'
+\end{ukazka}
+
+\polozka{\_dimensions(config, *, sectors=True)}{ř.~109}
+Sestaví štítky popisující aktivní filtry karty.\\
+\stitek{Parametry} \code{config} (\code{CardConfig}) konfigurace karty; \code{sectors} (\code{bool}) zda zahrnout štítek sektorů; graf výdajů jej nahrazuje legendou.\\
+\stitek{Vrací} \code{list[\allowbreak{}Dimension]}: seznam štítků.
+\begin{ukazka}
+>>> _dimensions({**cfg, "regions": ["West"]})[-1]
+{'label': 'Region', 'value': 'West (inferred)'}
+\end{ukazka}
+
+\polozka{\_exact(start, end)}{ř.~125}
+Převede krajní data na slovník přesného období.\\
+\stitek{Parametry} \code{start} (\code{date}) první den; \code{end} (\code{date}) poslední den.\\
+\stitek{Vrací} \code{DateRange}: slovník typu \code{ExactDateRange}.
+\begin{ukazka}
+>>> _exact(date(2025, 12, 1), date(2025, 12, 31))
+{'type': 'exact', 'start': '2025-12-01', 'end': '2025-12-31'}
+\end{ukazka}
+
+\polozka{\_kpi(card\_\allowbreak{}id, config)}{ř.~132}
+Vypočítá hodnotu metriky a~její změnu proti srovnávacímu období.\\
+\stitek{Parametry} \code{card\_\allowbreak{}id} (\code{str}) identifikátor karty; \code{config} (\code{CardConfig}) platná konfigurace.\\
+\stitek{Vrací} \code{KpiCardData}: data KPI karty.
+\begin{ukazka}
+>>> _kpi("total-spend", cfg)["delta"]
+{'value': -6.1, 'format': 'percent', 'comparison': 'vs prior 30 days'}
+\end{ukazka}
+
+\polozka{\_sales(card\_\allowbreak{}id, config)}{ř.~156}
+Sečte výdaje podle sektoru a~dne, týdne nebo měsíce. Chybějící kombinace doplní nulami. Týdny začínají pondělím; první interval může začínat před obdobím, obsahuje však jen transakce z~něj.\\
+\stitek{Parametry} \code{card\_\allowbreak{}id} (\code{str}) identifikátor karty; \code{config} (\code{CardConfig}) platná konfigurace.\\
+\stitek{Vrací} \code{SalesChartData}: data grafu.
+\begin{ukazka}
+>>> monthly = {**default_config("daily-sales-by-sector"), "interval": "month"}
+>>> [row["date"] for row in _sales("daily-sales-by-sector", monthly)["series"]]
+['2025-12-01']
+\end{ukazka}
+
+\polozka{\_heatmap(card\_\allowbreak{}id, config)}{ř.~185}
+Agreguje transakce podle dne v~týdnu a~hodiny. Záznamy s~časem přesně 00:00:00 vynechá. Metrika \code{\textquotedbl{}spend\textquotedbl{}} sčítá částky, ostatní hodnoty počítají transakce.\\
+\stitek{Parametry} \code{card\_\allowbreak{}id} (\code{str}) identifikátor karty; \code{config} (\code{CardConfig}) platná konfigurace.\\
+\stitek{Vrací} \code{ActivityHeatmapData}: data heatmapy.
+\begin{ukazka}
+>>> h = _heatmap("transactions-by-hour", default_config("transactions-by-hour"))
+>>> h["metric"], h["days"][5], h["values"][5][10]
+('Transactions', 'Sat', 13787.0)
+\end{ukazka}
+
+\polozka{\_state\_\allowbreak{}map(card\_\allowbreak{}id, config)}{ř.~210}
+Vypočítá výdaje a~jejich změnu podle státu. Zahrne jen státy s~kladnými výdaji v~obou obdobích. Není-li srovnání zadáno, použije předchozí rok.\\
+\stitek{Parametry} \code{card\_\allowbreak{}id} (\code{str}) identifikátor karty; \code{config} (\code{CardConfig}) platná konfigurace.\\
+\stitek{Vrací} \code{StateSalesMapData}: data mapy.
+\begin{ukazka}
+>>> m = _state_map("state-sales-yoy", default_config("state-sales-yoy"))
+>>> next(s for s in m["states"] if s["state"] == "North Dakota")["change"]
+29.4
+\end{ukazka}
+
+\polozka{\_card\_\allowbreak{}data\_\allowbreak{}cached(card\_\allowbreak{}id, config\_\allowbreak{}json)}{ř.~246}
+Vypočítá data karty a~výsledek uloží do paměti (\code{lru\_\allowbreak{}cache}, nejvýše 256 kombinací).\\
+\stitek{Parametry} \code{card\_\allowbreak{}id} (\code{str}) identifikátor karty; \code{config\_\allowbreak{}json} (\code{str}) konfigurace jako JSON se seřazenými klíči; text lze na rozdíl od slovníku použít jako klíč cache.\\
+\stitek{Vrací} \code{dict}: data karty. Vrací se sdílený objekt, volající jej proto nemá měnit.
+\begin{ukazka}
+>>> import json
+>>> _card_data_cached("total-spend", json.dumps(cfg, sort_keys=True))["value"]
+45860481.52
+\end{ukazka}
+
+\polozka{card\_\allowbreak{}data(card\_\allowbreak{}id, config=None)}{ř.~250}
+Hlavní vstupní bod analytické vrstvy. Konfiguraci nejprve zkontroluje a~poté vrátí vypočítaná nebo uložená data.\\
+\stitek{Parametry} \code{card\_\allowbreak{}id} (\code{str}) identifikátor karty; \code{config} (\code{dict \textbar{} None}) konfigurace; \code{None} znamená výchozí nastavení.\\
+\stitek{Vrací} \code{dict}: data odpovídající druhu karty.
+\begin{ukazka}
+>>> west = card_data("total-spend", {**cfg, "metric": "avg_ticket", "regions": ["West"],
+...     "period": {"preset": "quarter", "end": "2025-11-15"}})
+>>> west["value"], west["delta"]["value"]
+(64.86, -0.4)
+\end{ukazka}
+
+\polozka{card\_\allowbreak{}ids()}{ř.~256}
+Vrátí identifikátory karet v~pořadí na stránce.\\
+\stitek{Parametry} žádné.\\
+\stitek{Vrací} \code{list[\allowbreak{}str]}: seznam pěti ID.
+\begin{ukazka}
+>>> card_ids()
+['total-spend', 'restaurant-spend-high-income', 'daily-sales-by-sector',
+ 'transactions-by-hour', 'state-sales-yoy']
+\end{ukazka}
+
+\subsection{Odvození státu: \code{src/\allowbreak{}data/\allowbreak{}locations.\allowbreak{}py}}
+Odhaduje stát uživatele z~textu persony. Slovník \code{\_CITIES} obsahuje známá města, seznam \code{\_FALSE\_\allowbreak{}POSITIVES} zavádějící fráze. Výrazy \code{\_ABBR}, \code{\_CITY} a~\code{\_STATE} hledají tři typy zmínek.
+
+\polozka{\_alternation(words)}{ř.~53}
+Spojí slova do části regulárního výrazu od nejdelšího, aby West Virginia měla přednost před Virginia.\\
+\stitek{Parametry} \code{words} (\code{Iterable[\allowbreak{}str]}) hledaná slova.\\
+\stitek{Vrací} \code{str}: escapované alternativy oddělené znakem \code{\textbar{}}.
+\begin{ukazka}
+>>> _alternation(["Ohio", "Virginia"])
+'Virginia|Ohio'
+\end{ukazka}
+
+\polozka{infer\_\allowbreak{}state(text)}{ř.~64}
+Odstraní zavádějící fráze, sečte váhy geografických zmínek a~vybere stát s~nejvyšším skóre.\\
+\stitek{Parametry} \code{text} (\code{str}) spojené textové charakteristiky uživatele.\\
+\stitek{Vrací} \code{str \textbar{} None}: kód USPS, nebo \code{None} bez rozpoznané zmínky.
+\begin{ukazka}
+>>> infer_state("a logistician from Converse, TX")
+'TX'
+>>> infer_state("reads the New York Times in Chicago")
+'IL'
+\end{ukazka}
+
+\polozka{infer\_\allowbreak{}state.\allowbreak{}add(code, weight, position)}{ř.~73}
+Vnitřní funkce \code{infer\_\allowbreak{}state()}. Přičte státu váhu a~uloží pozici jeho první zaznamenané zmínky.\\
+\stitek{Parametry} \code{code} (\code{str}) kód USPS; \code{weight} (\code{int}) váha 3, 2 nebo 1; \code{position} (\code{int}) pozice zmínky v~textu.\\
+\stitek{Vrací} \code{None}: nic nevrací; mění slovníky \code{scores} a~\code{first\_\allowbreak{}seen}.
+\begin{ukazka}
+>>> # Volá se nepřímo: Chicago přidá IL váhu 2, Texas přidá TX váhu 1.
+>>> infer_state("moved from Texas to Chicago")
+'IL'
+\end{ukazka}
+
+\subsection{Kategorizace obchodníků: \code{src/\allowbreak{}data/\allowbreak{}sectors.\allowbreak{}py}}
+Seznam \code{RULES} obsahuje 11 uspořádaných pravidel, \code{SECTOR\_\allowbreak{}LABELS} názvy všech 12 sektorů včetně Other.
+
+\polozka{sector\_\allowbreak{}for(merchant\_\allowbreak{}type)}{ř.~51}
+Převede text na malá písmena a~vrátí sektor prvního odpovídajícího pravidla.\\
+\stitek{Parametry} \code{merchant\_\allowbreak{}type} (\code{str \textbar{} None}) původní hodnota z~datasetu.\\
+\stitek{Vrací} \code{str}: klíč sektoru; bez shody \code{\textquotedbl{}other\textquotedbl{}}.
+\begin{ukazka}
+>>> [sector_for(m) for m in ("café", "Electricity Bill", "Uber", None)]
+['coffee_shop', 'utilities', 'travel', 'other']
+\end{ukazka}
+
+\subsection{Načítání dat a cache: \code{src/\allowbreak{}data/\allowbreak{}sources.\allowbreak{}py}}
+Načítá soubory Parquet a~převádí je na tabulky pandas. Cesty určují konstanty \code{DATA\_\allowbreak{}DIR}, \code{TRANSACTIONS\_\allowbreak{}PATH}, \code{PERSONAS\_\allowbreak{}PATH} a~\code{CACHE\_\allowbreak{}DIR}.
+
+\polozka{\_cached\_\allowbreak{}table(name, source, build)}{ř.~47}
+Vrátí tabulku z~diskové cache, je-li platná; jinak ji sestaví a~uloží. Klíč SHA-256 zahrnuje velikost a~čas změny zdroje a~obsah modulů \code{sectors.\allowbreak{}py}, \code{locations.\allowbreak{}py} a~\code{sources.\allowbreak{}py}. Chybí-li zdroj, vyvolá \code{FileNotFoundError}.\\
+\stitek{Parametry} \code{name} (\code{str}) název souboru cache bez přípony; \code{source} (\code{Path}) zdrojový soubor; \code{build} (\code{Callable[\allowbreak{}[\allowbreak{}], pa.\allowbreak{}Table]}) funkce, která tabulku sestaví.\\
+\stitek{Vrací} \code{pa.\allowbreak{}Table}: tabulka PyArrow.
+\begin{ukazka}
+>>> _cached_table("personas", PERSONAS_PATH, _build_personas).num_rows
+22018
+\end{ukazka}
+
+\polozka{\_build\_\allowbreak{}transactions()}{ř.~72}
+Normalizuje transakce: převede čas, zařadí obchodníky do sektorů a~sjednotí příznak přítomnosti karty. Běžně se volá jen při obnově cache.\\
+\stitek{Parametry} žádné.\\
+\stitek{Vrací} \code{pa.\allowbreak{}Table}: tabulka se sloupci \code{user\_\allowbreak{}id}, \code{ts}, \code{sector}, \code{card\_\allowbreak{}present} a~\code{amount}.
+\begin{ukazka}
+>>> _build_transactions().column_names    # zpracuje celý soubor, trvá déle
+['user_id', 'ts', 'sector', 'card_present', 'amount']
+\end{ukazka}
+
+\polozka{\_build\_\allowbreak{}personas()}{ř.~102}
+Spojí čtyři textové charakteristiky a~odvodí z~nich stát každého uživatele.\\
+\stitek{Parametry} žádné.\\
+\stitek{Vrací} \code{pa.\allowbreak{}Table}: tabulka se sloupci \code{user\_\allowbreak{}id}, \code{income\_\allowbreak{}level} a~\code{state}.
+\begin{ukazka}
+>>> _build_personas().column_names
+['user_id', 'income_level', 'state']
+\end{ukazka}
+
+\polozka{load\_\allowbreak{}transactions()}{ř.~115}
+Načte všechny transakce včetně plateb. Tabulka zůstává v~paměti procesu.\\
+\stitek{Parametry} žádné.\\
+\stitek{Vrací} \code{pd.\allowbreak{}DataFrame}: tabulka transakcí; neznámá přítomnost karty je \code{\textless{}NA\textgreater{}}.
+\begin{ukazka}
+>>> load_transactions().shape
+(29812435, 5)
+\end{ukazka}
+
+\polozka{load\_\allowbreak{}personas()}{ř.~125}
+Načte profily uživatelů a~doplní region podle státu. Tabulka zůstává v~paměti procesu.\\
+\stitek{Parametry} žádné.\\
+\stitek{Vrací} \code{pd.\allowbreak{}DataFrame}: tabulka s~indexem \code{user\_\allowbreak{}id} a~sloupci \code{income\_\allowbreak{}level}, \code{state} a~\code{region}.
+\begin{ukazka}
+>>> load_personas().loc[1].to_dict()
+{'income_level': 'high income', 'state': 'TX', 'region': 'South'}
+\end{ukazka}
+
+\subsection{Časová heatmapa: \code{src/\allowbreak{}components/\allowbreak{}activity\_\allowbreak{}heatmap.\allowbreak{}py}}
+Vykresluje aktivitu podle dne v~týdnu a~hodiny.
+
+\polozka{\_extent(values)}{ř.~32}
+Najde nejmenší a~největší hodnotu matice.\\
+\stitek{Parametry} \code{values} (\code{list[\allowbreak{}list[\allowbreak{}float]]}) matice hodnot.\\
+\stitek{Vrací} \code{tuple[\allowbreak{}float, float]}: minimum a~maximum.
+\begin{ukazka}
+>>> _extent(heat["values"])
+(0.0, 13787.0)
+\end{ukazka}
+
+\polozka{\_cell\_\allowbreak{}text(value, heatmap)}{ř.~37}
+Připraví hodnotu buňky pro tooltip: počty vypíše celé, částky zkrátí.\\
+\stitek{Parametry} \code{value} (\code{float}) hodnota buňky; \code{heatmap} (\code{ActivityHeatmapData}) data heatmapy s~klíčem \code{format}.\\
+\stitek{Vrací} \code{str}: formátovaný text.
+\begin{ukazka}
+>>> _cell_text(13787, heat)
+'13,787'
+\end{ukazka}
+
+\polozka{build\_\allowbreak{}heatmap\_\allowbreak{}figure(heatmap, theme)}{ř.~44}
+Vytvoří graf \code{go.\allowbreak{}Heatmap} se sedmi stupni modré a~pondělím nahoře.\\
+\stitek{Parametry} \code{heatmap} (\code{ActivityHeatmapData}) data heatmapy; \code{theme} (\code{ChartTheme}) barevná paleta.\\
+\stitek{Vrací} \code{go.\allowbreak{}Figure}: graf Plotly.
+\begin{ukazka}
+>>> fig = build_heatmap_figure(heat, light)
+>>> fig.data[0].type, fig.data[0].zmax
+('heatmap', 13787.0)
+\end{ukazka}
+
+\polozka{activity\_\allowbreak{}heatmap(heatmap)}{ř.~94}
+Sestaví celou kartu: nadpis, podtitul s~nejvyšší hodnotou, legendu, graf a~štítky filtrů.\\
+\stitek{Parametry} \code{heatmap} (\code{ActivityHeatmapData}) data heatmapy.\\
+\stitek{Vrací} \code{html.\allowbreak{}Article}: prvek karty.
+\begin{ukazka}
+>>> activity_heatmap(heat).className
+'heatmap'
+\end{ukazka}
+
+\polozka{\_render(theme\_\allowbreak{}mode, heatmap)}{ř.~155}
+Callback, který při změně motivu nebo dat překreslí graf.\\
+\stitek{Parametry} \code{theme\_\allowbreak{}mode} (\code{str \textbar{} None}) aktivní motiv; \code{heatmap} (\code{ActivityHeatmapData}) data z~\code{dcc.\allowbreak{}Store}.\\
+\stitek{Vrací} \code{go.\allowbreak{}Figure}: nový graf.
+\begin{ukazka}
+>>> _render("light", heat).data[0].type
+'heatmap'
+\end{ukazka}
+
+\subsection{Editor karet: \code{src/\allowbreak{}components/\allowbreak{}card\_\allowbreak{}editor.\allowbreak{}py}}
+Zajišťuje místo karty v~mřížce, dialog pro úpravu nastavení a~opětovné vykreslení. Slovník \code{KIND\_\allowbreak{}FIELDS} určuje pole editoru pro každý druh karty, \code{FIELD\_\allowbreak{}PROPS} vlastnosti nesoucí jejich hodnoty a~\code{\_RENDERERS} vykreslovací funkci.
+
+\polozka{\_id(type\_\allowbreak{}, kind, index, **extra)}{ř.~65}
+Vytvoří ID pro pattern-matching callbacky Dashe.\\
+\stitek{Parametry} \code{type\_\allowbreak{}} (\code{str}) typ prvku; \code{kind} (\code{str}) druh karty; \code{index} (\code{str \textbar{} MATCH}) ID karty nebo zástupný znak; \code{**extra} (libovolné) další klíče, například \code{field}.\\
+\stitek{Vrací} \code{dict}: slovníkové ID.
+\begin{ukazka}
+>>> _id("card-config", "kpi", "total-spend")
+{'type': 'card-config', 'kind': 'kpi', 'index': 'total-spend'}
+\end{ukazka}
+
+\polozka{\_dropdown(field, kind, card\_\allowbreak{}id, options, **kwargs)}{ř.~110}
+Vytvoří rozbalovací nabídku editoru.\\
+\stitek{Parametry} \code{field} (\code{str}) název pole; \code{kind} (\code{str}) druh karty; \code{card\_\allowbreak{}id} (\code{str}) ID karty; \code{options} (\code{list[\allowbreak{}dict]}) položky nabídky; \code{**kwargs} (libovolné) další vlastnosti \code{dcc.\allowbreak{}Dropdown}.\\
+\stitek{Vrací} \code{dcc.\allowbreak{}Dropdown}: rozbalovací nabídka.
+\begin{ukazka}
+>>> _dropdown("regions", "kpi", "total-spend", [{"label": "West", "value": "West"}]).clearable
+False
+\end{ukazka}
+
+\polozka{\_radio(field, kind, card\_\allowbreak{}id, options)}{ř.~121}
+Vytvoří přepínač s~jednou volbou.\\
+\stitek{Parametry} \code{field} (\code{str}) název pole; \code{kind} (\code{str}) druh karty; \code{card\_\allowbreak{}id} (\code{str}) ID karty; \code{options} (\code{list[\allowbreak{}dict]}) nabízené volby.\\
+\stitek{Vrací} \code{dcc.\allowbreak{}RadioItems}: skupina voleb.
+\begin{ukazka}
+>>> _radio("interval", "sales", "daily-sales-by-sector",
+...        [{"label": "Daily", "value": "day"}]).inline
+True
+\end{ukazka}
+
+\polozka{\_date\_\allowbreak{}props()}{ř.~130}
+Připraví společné vlastnosti výběrů data včetně povoleného rozsahu.\\
+\stitek{Parametry} žádné.\\
+\stitek{Vrací} \code{dict}: slovník vlastností.
+\begin{ukazka}
+>>> _date_props()["min_date_allowed"]
+datetime.date(2024, 1, 1)
+\end{ukazka}
+
+\polozka{\_control(field, kind, card\_\allowbreak{}id)}{ř.~140}
+Vybere vstupní prvek pro dané pole. Neznámé pole vyvolá \code{ValueError}.\\
+\stitek{Parametry} \code{field} (\code{str}) název pole; \code{kind} (\code{CardKind}) druh karty; \code{card\_\allowbreak{}id} (\code{str}) ID karty.\\
+\stitek{Vrací} \code{Component}: komponenta Dash.
+\begin{ukazka}
+>>> type(_control("sectors", "kpi", "total-spend")).__name__
+'Dropdown'
+\end{ukazka}
+
+\polozka{\_field(field, kind, card\_\allowbreak{}id)}{ř.~204}
+Doplní vstupní prvek o~popisek a~případnou nápovědu.\\
+\stitek{Parametry} \code{field} (\code{str}) název pole; \code{kind} (\code{CardKind}) druh karty; \code{card\_\allowbreak{}id} (\code{str}) ID karty.\\
+\stitek{Vrací} \code{html.\allowbreak{}Div}: řádek formuláře.
+\begin{ukazka}
+>>> _field("metric", "kpi", "total-spend").children[0].children
+'Metric'
+\end{ukazka}
+
+\polozka{\_editor(card\_\allowbreak{}id, kind)}{ř.~221}
+Sestaví skrytý modální dialog se sekcemi Display, Filters a~Period.\\
+\stitek{Parametry} \code{card\_\allowbreak{}id} (\code{str}) ID karty; \code{kind} (\code{CardKind}) druh karty.\\
+\stitek{Vrací} \code{html.\allowbreak{}Div}: dialog včetně pozadí a~tlačítek.
+\begin{ukazka}
+>>> _editor("total-spend", "kpi").hidden
+True
+\end{ukazka}
+
+\polozka{\_form\_\allowbreak{}values(config, kind)}{ř.~296}
+Převede konfiguraci na hodnoty polí v~pořadí \code{KIND\_\allowbreak{}FIELDS}.\\
+\stitek{Parametry} \code{config} (\code{CardConfig}) konfigurace karty; \code{kind} (\code{CardKind}) druh karty.\\
+\stitek{Vrací} \code{list}: hodnoty pro vyplnění formuláře.
+\begin{ukazka}
+>>> _form_values(cfg, "kpi")[:4]
+['Total spend', 'spend', 'previous_period', 'percent']
+\end{ukazka}
+
+\polozka{\_read\_\allowbreak{}form(values, kind)}{ř.~319}
+Rozdělí plochý seznam hodnot z~callbacku podle polí.\\
+\stitek{Parametry} \code{values} (\code{list}) hodnoty formuláře; \code{kind} (\code{CardKind}) druh karty.\\
+\stitek{Vrací} \code{dict[\allowbreak{}str, list]}: název pole a~seznam jeho hodnot.
+\begin{ukazka}
+>>> form = _read_form(_form_values(cfg, "kpi"), "kpi")
+>>> form["period_range"]
+['2025-12-02', '2025-12-31']
+\end{ukazka}
+
+\polozka{\_config\_\allowbreak{}from\_\allowbreak{}form(form, base, kind)}{ř.~324}
+Vytvoří z~formuláře konfiguraci a~zkontroluje název, data a~počet sektorů grafu.\\
+\stitek{Parametry} \code{form} (\code{dict[\allowbreak{}str, list]}) výstup \code{\_read\_\allowbreak{}form()}; \code{base} (\code{CardConfig}) dosavadní konfigurace; \code{kind} (\code{CardKind}) druh karty.\\
+\stitek{Vrací} \code{tuple[\allowbreak{}dict, str \textbar{} None]}: nenormalizovaná konfigurace a~chybová zpráva, nebo \code{None}.
+\begin{ukazka}
+>>> _config_from_form({**form, "label": [" "]}, cfg, "kpi")[1]
+'Give the card a title.'
+\end{ukazka}
+
+\polozka{card\_\allowbreak{}slot(card\_\allowbreak{}id)}{ř.~364}
+Vytvoří místo v~mřížce: úložiště konfigurace, vykreslenou kartu a~její editor.\\
+\stitek{Parametry} \code{card\_\allowbreak{}id} (\code{str}) ID karty.\\
+\stitek{Vrací} \code{html.\allowbreak{}Div}: kompletní buňka mřížky.
+\begin{ukazka}
+>>> card_slot("total-spend").className
+'card-slot card-slot--kpi'
+\end{ukazka}
+
+\polozka{\_register(kind)}{ř.~387}
+Zaregistruje tři callbacky pro jeden druh karty. Při importu modulu se zavolá pro všechny čtyři druhy.\\
+\stitek{Parametry} \code{kind} (\code{CardKind}) druh karty.\\
+\stitek{Vrací} \code{None}: nic nevrací; registruje callbacky v~Dashi.
+\begin{ukazka}
+for _kind in KIND_FIELDS:    # volání na konci modulu
+    _register(_kind)
+\end{ukazka}
+
+\polozka{\_register.\allowbreak{}field\_\allowbreak{}id(f)}{ř.~390}
+Vnitřní funkce \code{\_register()}. Vytvoří ID pole se zástupným znakem \code{MATCH}.\\
+\stitek{Parametry} \code{f} (\code{str}) název pole.\\
+\stitek{Vrací} \code{dict}: ID pole.
+\begin{ukazka}
+# pro kind = "kpi"
+field_id("label")
+# {'type': 'card-editor-field', 'kind': 'kpi', 'index': MATCH, 'field': 'label'}
+\end{ukazka}
+
+\polozka{\_register.\allowbreak{}\_\allowbreak{}edit(*args)}{ř.~409}
+Callback tlačítek editoru. Otevře a~vyplní formulář, zavře jej, obnoví výchozí hodnoty nebo zkontroluje a~uloží změny.\\
+\stitek{Parametry} \code{*args} (libovolné) sedm počtů událostí, uložená konfigurace a~hodnoty polí.\\
+\stitek{Vrací} \code{tuple}: viditelnost dialogu, konfigurace, chybová zpráva a~hodnoty polí.
+\begin{ukazka}
+Uživatel v kartě Total spend zvolí Metric = Transactions a stiskne Apply.
+_edit uloží konfiguraci {..., "metric": "transactions"} a dialog skryje.
+S prázdným názvem dialog zůstane otevřený: "Give the card a title."
+\end{ukazka}
+
+\polozka{\_register.\allowbreak{}\_\allowbreak{}render(config, mode=None)}{ř.~442}
+Callback, který po změně konfigurace vypočítá data a~znovu vykreslí kartu. Při načtení stránky s~výchozím nastavením nedělá nic, protože kartu už vykreslil server.\\
+\stitek{Parametry} \code{config} (\code{dict \textbar{} None}) konfigurace z~\code{dcc.\allowbreak{}Store}; \code{mode} (\code{str \textbar{} None}) režim grafu; jen u~karty výdajů.\\
+\stitek{Vrací} \code{html.\allowbreak{}Article}: nová karta.
+\begin{ukazka}
+Po uložení "metric": "transactions" proběhne:
+kpi_card(card_data("total-spend", clean))
+\end{ukazka}
+
+\polozka{\_register.\allowbreak{}\_\allowbreak{}period\_\allowbreak{}rows(preset)}{ř.~456}
+Callback, který podle typu období zobrazí koncové datum, nebo výběr rozsahu.\\
+\stitek{Parametry} \code{preset} (\code{str}) zvolený typ období.\\
+\stitek{Vrací} \code{tuple[\allowbreak{}bool, bool]}: příznaky skrytí řádků \code{period\_\allowbreak{}end} a~\code{period\_\allowbreak{}range}.
+\begin{ukazka}
+_period_rows("custom")          # (True, False)
+_period_rows("last_30_days")    # (False, True)
+\end{ukazka}
+
+\subsection{Štítky filtrů: \code{src/\allowbreak{}components/\allowbreak{}dimension\_\allowbreak{}list.\allowbreak{}py}}
+Vykresluje seznam aktivních filtrů a~období v~dolní části karty.
+
+\polozka{\_item(label, value)}{ř.~9}
+Vytvoří jeden štítek.\\
+\stitek{Parametry} \code{label} (\code{str}) název filtru; \code{value} (\code{str}) hodnota filtru.\\
+\stitek{Vrací} \code{html.\allowbreak{}Div}: štítek s~názvem a~hodnotou.
+\begin{ukazka}
+>>> _item("Region", "West").className
+'dimension-list__item'
+\end{ukazka}
+
+\polozka{dimension\_\allowbreak{}list(dimensions, date\_\allowbreak{}range)}{ř.~13}
+Vytvoří štítky všech filtrů a~na konec přidá období.\\
+\stitek{Parametry} \code{dimensions} (\code{list[\allowbreak{}Dimension]}) filtry karty; \code{date\_\allowbreak{}range} (\code{DateRange}) zobrazené období.\\
+\stitek{Vrací} \code{html.\allowbreak{}Dl}: seznam štítků.
+\begin{ukazka}
+>>> len(dimension_list(kpi["dimensions"], kpi["dateRange"]).children)
+3
+\end{ukazka}
+
+\subsection{Tlačítko úprav: \code{src/\allowbreak{}components/\allowbreak{}edit\_\allowbreak{}button.\allowbreak{}py}}
+Obsahuje tlačítko s~ikonou tužky; kliknutí obsluhuje \code{card\_\allowbreak{}editor.\allowbreak{}py}.
+
+\polozka{edit\_\allowbreak{}button(label, card\_\allowbreak{}id, kind)}{ř.~15}
+Vytvoří tlačítko, které otevře editor karty.\\
+\stitek{Parametry} \code{label} (\code{str}) název karty pro přístupný popisek; \code{card\_\allowbreak{}id} (\code{str}) ID karty; \code{kind} (\code{str}) druh karty.\\
+\stitek{Vrací} \code{html.\allowbreak{}Button}: tlačítko.
+\begin{ukazka}
+>>> edit_button("Total spend", "total-spend", "kpi").title
+'Edit Total spend'
+\end{ukazka}
+
+\subsection{Ikony: \code{src/\allowbreak{}components/\allowbreak{}icons.\allowbreak{}py}}
+Ikony se kreslí jako masky CSS ze souboru \code{assets/\allowbreak{}icons.\allowbreak{}css} a~přebírají barvu textu.
+
+\polozka{icon(name, class\_\allowbreak{}name=\textquotesingle{}\textquotesingle{})}{ř.~12}
+Vytvoří dekorativní ikonu skrytou před čtečkami obrazovky.\\
+\stitek{Parametry} \code{name} (\code{str}) název ikony, například \code{pencil}; \code{class\_\allowbreak{}name} (\code{str}) další třídy CSS.\\
+\stitek{Vrací} \code{html.\allowbreak{}Span}: prvek ikony.
+\begin{ukazka}
+>>> icon("pencil").className
+'icon icon--pencil'
+\end{ukazka}
+
+\subsection{KPI karta: \code{src/\allowbreak{}components/\allowbreak{}kpi\_\allowbreak{}card.\allowbreak{}py}}
+Vykresluje jednu hlavní hodnotu a~její změnu.
+
+\polozka{\_delta(card)}{ř.~15}
+Vytvoří řádek se šipkou, změnou a~popisem srovnání. Záporná změna je červená, kladná a~nulová zelená.\\
+\stitek{Parametry} \code{card} (\code{KpiCardData}) data KPI karty.\\
+\stitek{Vrací} \code{html.\allowbreak{}P \textbar{} None}: řádek změny, nebo \code{None} bez srovnání.
+\begin{ukazka}
+>>> _delta(kpi).children[1].children
+'−6.1%'
+\end{ukazka}
+
+\polozka{kpi\_\allowbreak{}card(card)}{ř.~34}
+Sestaví celou KPI kartu.\\
+\stitek{Parametry} \code{card} (\code{KpiCardData}) data KPI karty.\\
+\stitek{Vrací} \code{html.\allowbreak{}Article}: prvek karty.
+\begin{ukazka}
+>>> kpi_card(kpi).children[1].children
+'$45.9M'
+\end{ukazka}
+
+\subsection{Graf výdajů podle sektoru: \code{src/\allowbreak{}components/\allowbreak{}sales\_\allowbreak{}chart.\allowbreak{}py}}
+Zobrazuje výdaje jako čáry nebo skládané sloupce. Režimy určují konstanty \code{LINE} a~\code{BAR}.
+
+\polozka{\_day\_\allowbreak{}total(row, sectors)}{ř.~41}
+Sečte všechny sektory v~jednom řádku dat.\\
+\stitek{Parametry} \code{row} (\code{DailySales}) řádek série; \code{sectors} (\code{list[\allowbreak{}Sector]}) zobrazené sektory.\\
+\stitek{Vrací} \code{float}: součet částek.
+\begin{ukazka}
+>>> _day_total(sales["series"][0], sales["sectors"])
+46151.62
+\end{ukazka}
+
+\polozka{\_nice\_\allowbreak{}ticks(max\_\allowbreak{}value, target\_\allowbreak{}count=5)}{ř.~45}
+Vypočítá zaokrouhlené značky svislé osy od nuly.\\
+\stitek{Parametry} \code{max\_\allowbreak{}value} (\code{float}) největší zobrazená hodnota; \code{target\_\allowbreak{}count} (\code{int}) přibližný počet kroků.\\
+\stitek{Vrací} \code{list[\allowbreak{}float]}: hodnoty značek.
+\begin{ukazka}
+>>> _nice_ticks(87000)
+[0, 20000, 40000, 60000, 80000, 100000]
+\end{ukazka}
+
+\polozka{build\_\allowbreak{}sales\_\allowbreak{}figure(chart, theme, mode)}{ř.~60}
+Vytvoří spojnicový nebo skládaný sloupcový graf. Neviditelná stopa navíc zobrazuje v~tooltipu celkový součet.\\
+\stitek{Parametry} \code{chart} (\code{SalesChartData}) data grafu; \code{theme} (\code{ChartTheme}) barevná paleta; \code{mode} (\code{str}) \code{\textquotedbl{}line\textquotedbl{}} nebo \code{\textquotedbl{}bar\textquotedbl{}}.\\
+\stitek{Vrací} \code{go.\allowbreak{}Figure}: graf Plotly.
+\begin{ukazka}
+>>> [trace.type for trace in build_sales_figure(sales, light, "bar").data]
+['bar', 'bar', 'bar', 'bar', 'scatter']
+\end{ukazka}
+
+\polozka{\_mode\_\allowbreak{}button(chart\_\allowbreak{}id, mode, label, icon\_\allowbreak{}name, active)}{ř.~161}
+Vytvoří tlačítko přepínače typu grafu.\\
+\stitek{Parametry} \code{chart\_\allowbreak{}id} (\code{str}) ID karty; \code{mode} (\code{str}) režim grafu; \code{label} (\code{str}) přístupný popisek; \code{icon\_\allowbreak{}name} (\code{str}) název ikony; \code{active} (\code{bool}) zda je režim aktivní.\\
+\stitek{Vrací} \code{html.\allowbreak{}Button}: tlačítko.
+\begin{ukazka}
+>>> _mode_button("daily-sales-by-sector", "bar", "Stacked bar chart", "bar-chart", False).title
+'Stacked bar chart'
+\end{ukazka}
+
+\polozka{sales\_\allowbreak{}chart(chart, initial\_\allowbreak{}mode=LINE)}{ř.~172}
+Sestaví kartu s~nadpisem, součtem, přepínačem, legendou, grafem a~štítky.\\
+\stitek{Parametry} \code{chart} (\code{SalesChartData}) data grafu; \code{initial\_\allowbreak{}mode} (\code{str}) počáteční režim.\\
+\stitek{Vrací} \code{html.\allowbreak{}Article}: prvek karty.
+\begin{ukazka}
+>>> sales_chart(sales, "bar").className
+'sales-chart'
+\end{ukazka}
+
+\polozka{\_select\_\allowbreak{}mode(\_\allowbreak{}clicks)}{ř.~243}
+Callback přepínače. Uloží zvolený režim a~označí aktivní tlačítko.\\
+\stitek{Parametry} \code{\_clicks} (\code{list[\allowbreak{}int \textbar{} None]}) počty kliknutí na obě tlačítka.\\
+\stitek{Vrací} \code{tuple[\allowbreak{}str, list[\allowbreak{}str]]}: režim a~hodnoty \code{aria-{}pressed}.
+\begin{ukazka}
+Kliknutí na ikonu sloupcového grafu vrátí:
+("bar", ["false", "true"])
+\end{ukazka}
+
+\polozka{\_render(mode, theme\_\allowbreak{}mode, chart)}{ř.~256}
+Callback, který překreslí graf po změně režimu nebo motivu.\\
+\stitek{Parametry} \code{mode} (\code{str}) režim grafu; \code{theme\_\allowbreak{}mode} (\code{str \textbar{} None}) aktivní motiv; \code{chart} (\code{SalesChartData}) data z~\code{dcc.\allowbreak{}Store}.\\
+\stitek{Vrací} \code{go.\allowbreak{}Figure}: nový graf.
+\begin{ukazka}
+>>> len(_render("line", "light", sales).data)
+5
+\end{ukazka}
+
+\subsection{Mapa států: \code{src/\allowbreak{}components/\allowbreak{}state\_\allowbreak{}sales\_\allowbreak{}map.\allowbreak{}py}}
+Zobrazuje změnu výdajů podle státu na mapě USA.
+
+\polozka{\_change\_\allowbreak{}label(map\_\allowbreak{}data)}{ř.~33}
+Určí popisek změny v~tooltipu.\\
+\stitek{Parametry} \code{map\_\allowbreak{}data} (\code{StateSalesMapData}) data mapy.\\
+\stitek{Vrací} \code{str}: popisek změny.
+\begin{ukazka}
+>>> _change_label(state_map)
+'YoY change'
+\end{ukazka}
+
+\polozka{\_short\_\allowbreak{}change\_\allowbreak{}label(map\_\allowbreak{}data)}{ř.~39}
+Určí krátký popisek změny v~podtitulu.\\
+\stitek{Parametry} \code{map\_\allowbreak{}data} (\code{StateSalesMapData}) data mapy.\\
+\stitek{Vrací} \code{str}: \code{YoY} nebo \code{vs prior}.
+\begin{ukazka}
+>>> _short_change_label(state_map)
+'YoY'
+\end{ukazka}
+
+\polozka{build\_\allowbreak{}map\_\allowbreak{}figure(map\_\allowbreak{}data, theme)}{ř.~44}
+Vytvoří graf \code{go.\allowbreak{}Choropleth}. Barvu určuje index třídy změny, nikoli samotné procento.\\
+\stitek{Parametry} \code{map\_\allowbreak{}data} (\code{StateSalesMapData}) data mapy; \code{theme} (\code{ChartTheme}) barevná paleta.\\
+\stitek{Vrací} \code{go.\allowbreak{}Figure}: graf Plotly.
+\begin{ukazka}
+>>> fig = build_map_figure(state_map, light)
+>>> fig.data[0].type, len(fig.data[0].locations)
+('choropleth', 51)
+\end{ukazka}
+
+\polozka{\_subtitle(map\_\allowbreak{}data)}{ř.~90}
+Vypočítá souhrn za zobrazené státy a~počet rostoucích a~klesajících států. Při nulovém souhrnu předchozího období nebo změně −100~\% skončí chybou \code{ZeroDivisionError}.\\
+\stitek{Parametry} \code{map\_\allowbreak{}data} (\code{StateSalesMapData}) data mapy.\\
+\stitek{Vrací} \code{str}: text podtitulu.
+\begin{ukazka}
+>>> _subtitle(state_map)
+'US $104.2M · −17.0% YoY · 5 states up, 46 down'
+\end{ukazka}
+
+\polozka{\_tick\_\allowbreak{}label(bound)}{ř.~104}
+Vytvoří popisek hranice barevné třídy v~legendě.\\
+\stitek{Parametry} \code{bound} (\code{float}) hranice v~procentech.\\
+\stitek{Vrací} \code{str}: text se znaménkem.
+\begin{ukazka}
+>>> _tick_label(-10), _tick_label(5)
+('−10%', '+5%')
+\end{ukazka}
+
+\polozka{state\_\allowbreak{}sales\_\allowbreak{}map(map\_\allowbreak{}data)}{ř.~109}
+Sestaví kartu s~nadpisem, souhrnem, legendou, mapou a~štítky.\\
+\stitek{Parametry} \code{map\_\allowbreak{}data} (\code{StateSalesMapData}) data mapy.\\
+\stitek{Vrací} \code{html.\allowbreak{}Article}: prvek karty.
+\begin{ukazka}
+>>> state_sales_map(state_map).className
+'state-map'
+\end{ukazka}
+
+\polozka{\_render(theme\_\allowbreak{}mode, map\_\allowbreak{}data)}{ř.~165}
+Callback, který při změně motivu nebo dat překreslí mapu.\\
+\stitek{Parametry} \code{theme\_\allowbreak{}mode} (\code{str \textbar{} None}) aktivní motiv; \code{map\_\allowbreak{}data} (\code{StateSalesMapData}) data z~\code{dcc.\allowbreak{}Store}.\\
+\stitek{Vrací} \code{go.\allowbreak{}Figure}: nový graf.
+\begin{ukazka}
+>>> _render("dark", state_map).data[0].type
+'choropleth'
+\end{ukazka}
+
+\subsection{Přepínač motivu: \code{src/\allowbreak{}components/\allowbreak{}theme\_\allowbreak{}toggle.\allowbreak{}py}}
+Přepíná tmavý a~světlý režim. Kromě dvou funkcí Pythonu registruje dva klientské callbacky v~JavaScriptu: první po kliknutí změní hodnotu v~úložišti \code{theme-{}store}, druhý ji promítne do atributu \code{data-{}theme} prvku \code{html} a~do popisku tlačítka. Druhý se spouští i~při načtení stránky, čímž obnoví uloženou volbu.
+
+\polozka{\_switch\_\allowbreak{}label(mode)}{ř.~21}
+Vytvoří popisek podle aktivního režimu.\\
+\stitek{Parametry} \code{mode} (\code{str}) aktivní režim.\\
+\stitek{Vrací} \code{str}: popis akce tlačítka.
+\begin{ukazka}
+>>> _switch_label("dark")
+'Switch to light mode'
+\end{ukazka}
+
+\polozka{theme\_\allowbreak{}toggle()}{ř.~25}
+Vytvoří plovoucí tlačítko v~pravém dolním rohu.\\
+\stitek{Parametry} žádné.\\
+\stitek{Vrací} \code{html.\allowbreak{}Button}: tlačítko přepínače.
+\begin{ukazka}
+>>> theme_toggle().id
+'theme-toggle'
+\end{ukazka}
+}
+\end{document}

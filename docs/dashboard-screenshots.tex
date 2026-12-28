@@ -1,0 +1,142 @@
+% Grafický výstup z dashboardu. Překlad: latexmk -xelatex dashboard-screenshots.tex
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage[czech]{babel}
+\usepackage[a4paper,margin=20mm,top=22mm,headheight=14pt]{geometry}
+\usepackage{graphicx,xcolor,titlesec,fancyhdr,caption,float,needspace,microtype,enumitem}
+\usepackage[hidelinks,unicode,pdftitle={Persona Ledger Dashboard: grafický výstup},pdflang=cs]{hyperref}
+\graphicspath{{screenshots/}}
+\definecolor{akcent}{HTML}{184F95}
+\titleformat{\section}{\sffamily\bfseries\Large\color{akcent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{akcent}}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{10pt plus 3pt}{3pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily Persona Ledger Dashboard}
+\fancyhead[R]{\footnotesize\sffamily Grafický výstup}
+\fancyfoot[C]{\footnotesize\sffamily\thepage}
+\captionsetup{font=footnotesize,labelfont={bf,sf},skip=4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}
+\setlength{\intextsep}{6pt}\setlength{\emergencystretch}{3em}
+\newcommand{\bod}[1]{\textsf{\textbf{\color{akcent}#1}}\enspace}
+\newcommand{\obr}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\end{figure}}
+% \dvojice{před}{po}{popisek}
+\newcommand{\dvojice}[3]{\begin{figure}[H]\centering
+\begin{minipage}[t]{0.49\linewidth}\centering{\footnotesize\sffamily\bfseries Před}\\[2pt]\includegraphics[width=\linewidth]{#1}\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering{\footnotesize\sffamily\bfseries Po}\\[2pt]\includegraphics[width=\linewidth]{#2}\end{minipage}\caption{#3}\end{figure}}
+
+\begin{document}
+{\sffamily\raggedright{\color{akcent}\bfseries\fontsize{22}{27}\selectfont Grafický výstup z dashboardu\par}
+\vspace{1mm}{\large Persona Ledger Dashboard: snímky obrazovky a jejich interpretace\par}}
+\vspace{3mm}
+
+Cílovou skupinou jsou analytici a marketingové týmy bank a obchodních řetězců, kteří potřebují vědět, kdo, kdy a za co platí kartou. Data z datasetu PersonaLedger jsou syntetická. Závěry proto ukazují, jak s dashboardem pracovat, a nevypovídají o skutečných obyvatelích USA. Stát a region uživatele jsou odhadnuté z textového popisu.
+
+\section{Kompletní pohled}
+\obr{01-dashboard-tmavy}{Celý dashboard ve výchozím nastavení a tmavém režimu}
+\bod{Co zobrazuje} Všech pět karet: dvě KPI, graf výdajů podle sektoru, heatmapu aktivity a mapu změny podle států. Ikona tužky otevírá úpravu karty, ikony u grafu přepínají jeho typ a tlačítko vpravo dole barevný režim. Štítky pod grafy uvádějí použité filtry a období.
+
+\bod{Interpretace} Výdaje klesají: celkem o 6,1 \% za 30 dní a o 17,0 \% meziročně ve státech na mapě. Důvodem meziročního poklesu je hlavně úbytek uživatelů, nikoli nižší útrata. V období 2.\ až 31.~prosince klesl počet aktivních uživatelů meziročně z~20\,358 na 14\,719 (o 27,7 \%), zatímco výdaje na jednoho vzrostly z~3\,005 na 3\,116 dolarů. Počet aktivních uživatelů dashboard nezobrazuje, údaj byl dopočítán ze stejných dat.
+
+\bod{Využití} Rychlý přehled stavu a výběr oblasti, kterou má smysl zkoumat podrobněji.
+
+\clearpage
+\section{Detailní pohledy}
+\subsection{KPI karty}
+\begin{figure}[H]\centering\includegraphics[width=0.42\linewidth]{03-kpi-celkove-vydaje}\hspace{0.04\linewidth}\includegraphics[width=0.42\linewidth]{04-kpi-restaurace}\caption{Celkové výdaje a výdaje uživatelů s vysokým příjmem v restauracích}\end{figure}
+\bod{Co zobrazuje} Hodnotu ukazatele, změnu proti předchozímu období (vlevo v procentech, vpravo v dolarech) a filtry.
+
+\bod{Interpretace} Celkové výdaje za 30 dní dosáhly 45,9 milionu dolarů. Uživatelé s vysokým příjmem utratili v restauracích za čtvrtletí 3,1 milionu, o 231,7 tisíce méně než v předchozím, tedy o 7,1 \%.
+
+\bod{Využití} Pravidelné sledování hlavních ukazatelů a včasné zachycení poklesu v důležitém segmentu.
+
+\subsection{Vývoj výdajů podle sektoru}
+\obr[0.92\linewidth]{05-graf-spojnicovy}{Denní výdaje ve čtyřech sektorech, region Midwest, platby s fyzickou kartou}
+\bod{Co zobrazuje} Denní výdaje za potraviny, restaurace, čerpací stanice a kavárny v prosinci 2025.
+
+\bod{Interpretace} Restaurace mají vrchol v pátek (v průměru 39,6 tisíce dolarů proti 12,1 tisíce v neděli), potraviny v sobotu (36,1 tisíce). Vánoce tento rytmus naruší: 25.~prosince klesly potraviny na 4,1 tisíce. Na Silvestra dosáhly restaurace měsíčního maxima 47,0 tisíce.
+
+\bod{Využití} Obchodník naplánuje zásoby a směny podle dne v týdnu, banka načasuje odměny za platby kartou.
+
+\subsection{Časová heatmapa}
+\obr[0.78\linewidth]{07-heatmapa}{Počet transakcí podle dne v týdnu a hodiny, region Midwest}
+\bod{Co zobrazuje} Každé pole je jedna hodina jednoho dne. Tmavší odstín znamená více transakcí za posledních 90 dní.
+
+\bod{Interpretace} Nejsilnější je sobota mezi 10. a 11. hodinou. Aktivita se soustředí kolem 10., 12., 14. a 18. hodiny; tyto čtyři hodiny tvoří 61,5 \% transakcí. Ostré vrcholy zčásti odrážejí způsob, jakým byla syntetická data vytvořena. V noci je aktivita téměř nulová.
+
+\bod{Využití} Volba času pro zasílání nabídek, plánování kapacity a údržby platebních systémů v klidných hodinách.
+
+\subsection{Mapa změny podle států}
+\obr[0.78\linewidth]{08-mapa}{Meziroční změna výdajů podle odhadnutého státu uživatele}
+\bod{Co zobrazuje} Barva vyjadřuje procentní změnu výdajů za 90 dní proti stejnému období předchozího roku.
+
+\bod{Interpretace} Výdaje rostly jen v pěti státech a ve 46 oblastech klesly (včetně District of Columbia). Největší objem má Texas (11,3 milionu dolarů, pokles o 15,4 \%). Nejvyšší růst, 29,4 \% v Severní Dakotě, vychází z pouhých 53,7 tisíce dolarů, takže jej může způsobit několik uživatelů.
+
+\bod{Využití} Výběr regionů pro podrobnější rozbor. Procento je vždy nutné číst spolu s objemem.
+
+\subsection{Editor karty}
+\obr[0.36\linewidth]{09-editor-karty}{Editor KPI karty s vyplněnými filtry}
+\bod{Co zobrazuje} Formulář pro změnu názvu, metriky, srovnání, filtrů a období. Na snímku je vybraná skupina High income, region West a srovnání se stejným obdobím loňského roku. Výsledek ukazuje obrázek~\ref{fig:kpi}.
+
+\bod{Využití} Uživatel si připraví vlastní pohled bez programování. Nastavení zůstane uložené v prohlížeči.
+
+\section{Ukázky interakcí}
+\subsection{Zobrazení přesných hodnot}
+\obr[0.8\linewidth]{10-tooltip-graf}{Najetí kurzorem na pátek 19.~prosince 2025}
+\begin{figure}[H]\centering\includegraphics[width=0.49\linewidth]{11-tooltip-heatmapa}\hfill\includegraphics[width=0.49\linewidth]{12-tooltip-mapa}\caption{Najetí kurzorem na pole heatmapy a na stát v mapě}\end{figure}
+\bod{Co zobrazuje} Tooltip s přesnými údaji pro vybraný den, hodinu nebo stát.
+
+\bod{Interpretace} V pátek 19.~prosince tvořily restaurace 42,6 z celkových 63,0 tisíce dolarů, tedy přes dvě třetiny. Sobotní vrchol představuje 13\,787 transakcí. U Severní Dakoty tooltip odhalí malý objem za výrazně zelenou barvou.
+
+\bod{Využití} Ověření konkrétní hodnoty před tím, než se použije v reportu.
+
+\subsection{Přepnutí typu grafu}
+\dvojice{05-graf-spojnicovy}{06-graf-sloupcovy}{Spojnicový a skládaný sloupcový graf ze stejných dat}
+\bod{Interpretace} Čáry lépe ukazují rytmus jednotlivých sektorů, sloupce celkový objem. Restaurace tvoří 46,7 \% a potraviny 39,0 \% z celkových 1,5 milionu dolarů.
+
+\bod{Využití} Čáry se hodí pro hledání trendu, sloupce pro prezentaci podílu sektorů.
+
+\subsection{Filtrování KPI karty}
+\begin{figure}[H]\centering
+\begin{minipage}[t]{0.42\linewidth}\centering{\footnotesize\sffamily\bfseries Před}\\[2pt]\includegraphics[width=\linewidth]{03-kpi-celkove-vydaje}\end{minipage}\hspace{0.04\linewidth}
+\begin{minipage}[t]{0.42\linewidth}\centering{\footnotesize\sffamily\bfseries Po}\\[2pt]\includegraphics[width=\linewidth]{13-kpi-po-filtru}\end{minipage}
+\caption{Všichni uživatelé a po filtru uživatelé s vysokým příjmem v regionu West}\label{fig:kpi}\end{figure}
+\bod{Co se změnilo} Filtr příjmu a regionu, název karty a srovnání, nově se stejným obdobím loňského roku.
+
+\bod{Interpretace} Vybraný segment utratil 1,6 milionu dolarů, meziročně o 26,8 \% méně. Srovnatelný meziroční pokles všech uživatelů je 25,0 \%, segment se tedy vyvíjí podobně. Hodnoty −6,1 \% a −26,8 \% na kartách přímo porovnávat nelze, protože mají jiné srovnávací období.
+
+\bod{Využití} Sledování konkrétního zákaznického segmentu a vyhodnocení kampaně.
+
+\subsection{Změna období a intervalu}
+\dvojice{05-graf-spojnicovy}{14-graf-po-zmene-obdobi}{Denní výdaje za prosinec a měsíční výdaje za celý rok 2025}
+\bod{Interpretace} Měsíční pohled skryje týdenní rytmus a odhalí dlouhodobý pokles: z~1,92 milionu dolarů v lednu na 1,51 milionu v prosinci, tedy o 21,1 \%. Pořadí sektorů se nemění.
+
+\bod{Využití} Denní data slouží provoznímu plánování, měsíční rozpočtu a strategii.
+
+\subsection{Filtr sektoru v heatmapě}
+\dvojice{07-heatmapa}{15-heatmapa-po-filtru}{Všechny sektory a po filtru pouze restaurace}
+\bod{Interpretace} Vrchol se přesune ze soboty 10.~hodiny na pátek 19.~hodinu (6\,447 transakcí). Restaurace mají dvě špičky, oběd kolem poledne a večeři mezi 18. a 20.~hodinou. Barvy se po filtru přepočítají, proto stejný odstín před a po neznamená stejný počet.
+
+\bod{Využití} Restaurace podle špiček naplánuje personál, banka zacílí páteční večerní nabídku.
+
+\subsection{Změna srovnávacího období v mapě}
+\dvojice{08-mapa}{16-mapa-po-zmene-srovnani}{Srovnání s předchozím rokem a s předchozími 90 dny}
+\bod{Interpretace} Objem 104,2 milionu dolarů zůstává stejný, pokles se však změní ze 17,0 \% na 10,2 \%. Severní Dakota přejde z růstu do poklesu, což potvrzuje, že její meziroční růst není stabilní. Maine, Delaware a Jižní Dakota rostou v obou srovnáních.
+
+\bod{Využití} Rozlišení krátkodobého výkyvu od trvalejší změny před rozhodnutím o regionu.
+
+\subsection{Barevný režim a upravený dashboard}
+\begin{figure}[H]\centering\includegraphics[width=0.49\linewidth]{02-dashboard-svetly}\hfill\includegraphics[width=0.49\linewidth]{17-dashboard-po-upravach}\caption{Světlý režim s výchozím nastavením a stejný dashboard po všech popsaných úpravách}\end{figure}
+\bod{Co zobrazuje} Přepnutí režimu mění barvy, nikoli data. Vpravo jsou karty po úpravách z předchozích ukázek; upravit lze každou zvlášť.
+
+\bod{Využití} Světlý režim se hodí pro tisk a prezentace, tmavý pro delší práci na obrazovce.
+
+\section{Doporučení pro cílovou skupinu}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item Nabídky pro restaurace směřovat na pátek večer, pro potraviny na sobotu.
+\item Pokles výdajů nejprve ověřit proti počtu aktivních uživatelů a teprve potom hledat změnu chování.
+\item U států a malých segmentů kontrolovat objem, nejen procentní změnu.
+\item Před porovnáním karet sjednotit filtry, období a způsob srovnání.
+\end{itemize}
+\end{document}
