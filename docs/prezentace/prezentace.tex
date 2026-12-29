@@ -1,0 +1,382 @@
+% Persona Transaction Ledger — semestrální prezentace
+% Překlad: latexmk -xelatex prezentace.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\usepackage[czech]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+
+\graphicspath{{figures/}}
+
+\definecolor{akcent}{HTML}{184F95}
+\definecolor{tmava}{HTML}{1A1A19}
+\definecolor{seda}{HTML}{5C5C58}
+\definecolor{svetla}{HTML}{F4F6F8}
+\definecolor{linka}{HTML}{D5DDE6}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamercolor{normal text}{fg=tmava,bg=white}
+\setbeamercolor{structure}{fg=akcent}
+\setbeamercolor{frametitle}{fg=akcent,bg=white}
+\setbeamercolor{title}{fg=akcent}
+\setbeamercolor{subtitle}{fg=seda}
+\setbeamercolor{author}{fg=tmava}
+\setbeamercolor{institute}{fg=seda}
+\setbeamercolor{date}{fg=seda}
+\setbeamercolor{item}{fg=akcent}
+\setbeamercolor{block title}{fg=white,bg=akcent}
+\setbeamercolor{block body}{fg=tmava,bg=svetla}
+\setbeamercolor{footline}{fg=seda}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamerfont{title}{series=\bfseries,size=\LARGE}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{akcent}\raise0.2ex\hbox{\scriptsize$\blacksquare$}}
+\setbeamertemplate{itemize subitem}{\color{akcent}\scriptsize$\bullet$}
+\setbeamertemplate{frametitle}{%
+  \vspace{0.55em}%
+  \insertframetitle\par
+  \vspace{0.15em}{\color{linka}\rule{\textwidth}{0.6pt}}%
+}
+\setbeamertemplate{footline}{%
+  \hfill{\scriptsize\color{seda}\insertframenumber\,/\,\inserttotalframenumber}\hspace{0.8em}\vspace{0.45em}%
+}
+
+\newcommand{\stitek}[1]{\textbf{\color{akcent}#1}}
+\setbeamercovered{invisible}
+
+\title{Persona Transaction Ledger}
+\subtitle{Interaktivní dashboard karetních transakcí}
+\author{Tomáš Grusz \and Michael Minarčík \and Daniel Zikmund}
+\institute{Unicorn Vysoká škola\\Interpretace a prezentace dat}
+\date{Prosinec 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[plain]
+  \vspace{0.35em}
+  {\color{akcent}\rule{2.4em}{2.2pt}}\\[0.45em]
+  {\usebeamerfont{title}\color{akcent}\inserttitle\par}
+  \vspace{0.2em}
+  {\large\color{seda}\insertsubtitle\par}
+  \vspace{0.55em}
+  {\insertauthor\par}
+  \vspace{0.25em}
+  {\small\color{seda}\insertinstitute\par}
+  \vspace{0.15em}
+  {\small\color{seda}\insertdate\par}
+  \vspace{0.45em}
+  \centering
+  \includegraphics[width=0.90\textwidth,height=0.46\textheight,keepaspectratio]{02-dashboard-svetly.png}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Úvod}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      Dashboard zobrazuje karetní transakce podle osoby, času a typu nákupu.
+      \vspace{0.55em}
+
+      \begin{itemize}
+        \item Lokální aplikace v Pythonu, Dash a Plotly.
+        \item Dvě KPI karty, graf sektorů, heatmapa a mapa států.
+        \item Každou kartu lze samostatně filtrovat.
+      \end{itemize}
+      \vspace{0.25em}
+      Výchozí pohled je prosinec 2025.
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \includegraphics[width=\textwidth,height=0.64\textheight,keepaspectratio]{01-dashboard-tmavy.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Výběr dat}
+  \stitek{Zdroj.} Dataset \texttt{capitalone/PersonaLedger} na Hugging Face,
+  licence CC BY 4.0.
+
+  \vspace{0.55em}
+  \stitek{Proč tato data.}
+  Dataset dává vhled do ekonomického chování napříč sociálními vrstvami
+  a geografickými lokalitami. Data jsou syntetická, persony vycházejí
+  z reálných sociologických pozorování.
+
+  \vspace{0.55em}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \stitek{Rozsah}
+      \begin{itemize}
+        \item 29\,812\,435 transakcí
+        \item 22\,018 uživatelů
+        \item leden 2024 až prosinec 2027
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \stitek{Relevantnost a aktuálnost}
+      \begin{itemize}
+        \item Data obsahují příjem, sektor, čas a region.
+        \item Řada umožňuje denní i meziroční srovnání.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Příprava dat}
+  Dashboard načítá soubory \texttt{transactions.parquet}
+  a \texttt{personas.parquet} a data před výpočtem upraví.
+
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Do výdajů vstupují kladné částky mimo platby kartou.
+    \item Typy obchodníků se slučují do 12 sektorů.
+    \item Stát se odhaduje z textu persony. Pokrytí je 71,5\,\%.
+    \item Heatmapa vynechává záznamy v 00:00:00.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Cílová skupina}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \stitek{Kdo dashboard používá}
+      \vspace{0.3em}
+
+      Analytici a marketingové týmy bank a obchodních řetězců.
+
+      \vspace{0.7em}
+      \stitek{Co od nástroje čekají}
+      \begin{itemize}
+        \item Stav hlavních ukazatelů.
+        \item Srovnání podle příjmu a regionu.
+        \item Aktivitu v čase.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \stitek{Jak dashboard potřeby naplňuje}
+      \begin{itemize}
+        \item KPI karty ukazují celek i vybraný segment.
+        \item Graf a heatmapa ukazují časový průběh.
+        \item Mapa ukazuje změnu výdajů podle států.
+        \item Filtry se nastavují v editoru karty.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Typ dashboardu}
+  Jde o \textbf{analytický dashboard} s možností využití pro operativu.
+
+  \vspace{0.7em}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Analytická role}
+        Každá karta má vlastní filtry, období a srovnání.
+        Uživatel může zkoumat příjem, sektor, den, hodinu a stát.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Operativní využití}
+        KPI a denní graf slouží k pravidelnému sledování výdajů.
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.7em}
+  Dashboard slouží k průzkumu a vysvětlení dat.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{KPI karty}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \stitek{Typ.} Číselná karta s hodnotou, změnou a filtry.
+      Ukazuje hlavní ukazatel a jeho změnu.
+
+      \vspace{0.5em}
+      \stitek{Data.} Celkové výdaje za 30 dní jsou \$45,9\,mil.,
+      změna −6,1\,\%. Výdaje v restauracích u vysokého příjmu
+      za čtvrtletí jsou \$3,1\,mil., změna −7,1\,\%.
+
+      \vspace{0.5em}
+      \stitek{Příklad interpretace.} Karta ukazuje aktuální hodnotu
+      a změnu proti předchozímu období.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \includegraphics[width=0.92\textwidth,height=0.34\textheight,keepaspectratio]{03-kpi-celkove-vydaje.png}\\[0.35em]
+      \includegraphics[width=0.92\textwidth,height=0.34\textheight,keepaspectratio]{04-kpi-restaurace.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Vývoj výdajů podle sektoru}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \stitek{Typ.} Spojnicový graf a skládaný sloupcový graf.
+      Čáry ukazují průběh, sloupce objem a podíl sektorů.
+
+      \vspace{0.45em}
+      \stitek{Data.} Denní výdaje za potraviny, restaurace,
+      čerpací stanice a kavárny. Filtr je Midwest, fyzická karta,
+      prosinec 2025.
+
+      \vspace{0.45em}
+      \stitek{Příklad interpretace.} Restaurace mají vyšší výdaje v pátek,
+      potraviny v sobotu.
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\textwidth,height=0.36\textheight,keepaspectratio]{05-graf-spojnicovy.png}\\[0.28em]
+      \includegraphics[width=\textwidth,height=0.36\textheight,keepaspectratio]{06-graf-sloupcovy.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Časová heatmapa}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \stitek{Typ.} Heatmapa 7 × 24 pro den v týdnu a hodinu.
+
+      \vspace{0.45em}
+      \stitek{Data.} Počet transakcí v regionu Midwest
+      za posledních 90 dní. Tmavší pole znamená vyšší aktivitu.
+
+      \vspace{0.45em}
+      \stitek{Příklad interpretace.} Nejvyšší aktivita je v sobotu
+      mezi 10. a 11.~hodinou.
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{07-heatmapa.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Mapa změny podle států}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \stitek{Typ.} Choropletová mapa USA.
+
+      \vspace{0.3em}
+      \stitek{Data.} Procentní změna výdajů za 90 dní proti
+      stejnému období předchozího roku. Stát uživatele je odhadnutý
+      z persony.
+
+      \vspace{0.3em}
+      \stitek{Příklad interpretace.} Texas má největší objem
+      (\$11,3\,mil., −15,4\,\%). U menších států je potřeba
+      číst procento spolu s objemem.
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{08-mapa.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Interaktivní prvky}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item \stitek{Tužka} v rohu karty otevře editor této karty.
+        \item \stitek{Filtry} v editoru jsou sektor, příjem, region
+              a přítomnost karty.
+        \item \stitek{Období a interval} mění délku řady a krok grafu.
+        \item \stitek{Ikony u grafu} přepínají čáry a sloupce.
+        \item \stitek{Tlačítko vpravo dole} přepíná světlý a tmavý režim.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{09-editor-karty.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Chování grafů při interakci}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{10-tooltip-graf.png}\\[0.3em]
+      {\scriptsize Tooltip u grafu ukáže částky sektorů
+      a denní součet.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{15-heatmapa-po-filtru.png}\\[0.3em]
+      {\scriptsize Po filtru restaurací se heatmapa přepočítá.}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.45em}
+  \begin{itemize}
+    \item Najetí myší doplní přesnou hodnotu u grafu, heatmapy i mapy.
+    \item Změna filtru, období nebo srovnání překreslí upravenou kartu.
+    \item Přepnutí typu grafu zachová vybraná data.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Uživatelská přívětivost}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item Karty mají stejné ovládání.
+        \item Štítky pod kartou ukazují aktivní filtry a období.
+        \item Editor je rozdělen na zobrazení, filtry a období.
+        \item Nastavení karet zůstane v prohlížeči.
+        \item Region je označen jako odhad z textu persony.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{13-kpi-po-filtru.png}\\[0.25em]
+      {\scriptsize Po úpravě karta ukazuje nový název, filtry
+      a meziroční srovnání.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Testování dashboardu}
+  \stitek{Metodologie.} Dashboard jsme testovali ručně. Prošli jsme výchozí
+  pohled, karty, editor, filtry, období, typ grafu, tooltipy a uložení nastavení.
+
+  \vspace{0.55em}
+  \stitek{Nalezená chyba a oprava.} Do dat se generovala falešná lokace.
+  Stát se odvozoval z názvu prodejního místa. Oprava odhaduje stát
+  z textu persony.
+
+  \vspace{0.55em}
+  \stitek{Uživatelské testování.} Testování cílovou skupinou neproběhlo.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Řešení nenadálých situací}
+  \begin{itemize}
+    \item \stitek{Aktualizace dat.} Integrace souborů Parquet proběhla.
+          Po změně zdrojových souborů se cache přestaví a karty se přepočítají.
+    \item \stitek{Chybějící údaje.} Uživatel bez odhadnutého státu
+          se do mapy a regionálního filtru nezapočítá.
+          Heatmapa vynechá záznamy v 00:00:00.
+    \item \stitek{Prázdný výběr.} KPI ukáže nulu.
+          Graf doplní chybějící dny nulami.
+    \item \stitek{Chybové hlášky.} Editor neuloží prázdný název,
+          neúplné období ani graf s 0 nebo více než 8 sektory.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Závěr}
+  Dashboard spojuje transakce s personami a ukazuje výdaje, čas
+  a odhadnutý region.
+\end{frame}
+
+\end{document}
